@@ -1,5 +1,5 @@
-SDBVER=2.6.2
 
+SDBVER=2.6.4
 PREFIX?=/usr
 BINDIR=${PREFIX}/bin
 LIBDIR=${PREFIX}/lib
