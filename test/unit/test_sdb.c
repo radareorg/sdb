@@ -590,6 +590,20 @@ bool test_sdb_text_load_file() {
 	mu_end;
 }
 
+static bool test_strbuf_append(void) {
+	StrBuf *sb = strbuf_new ();
+	strbuf_append (sb, "abc", 0);
+	sb->size = sb->len + 2;
+	strbuf_append (sb, "", 1);
+	mu_assert_eq (sb->len, 4, "append newline at exact capacity");
+	mu_assert_eq (sb->size, 5, "exact fit needs no growth");
+	strbuf_append (sb, "def", 0);
+	mu_assert_eq (sb->len, 7, "append after growing");
+	mu_assert_streq (sb->buf, "abc\ndef", "preserve data and terminate after growth");
+	strbuf_free (sb);
+	mu_end;
+}
+
 int all_tests() {
 	// XXX two bugs found with crash
 	mu_run_test (test_sdb_namespace);
@@ -614,6 +628,7 @@ int all_tests() {
 	mu_run_test (test_sdb_text_load_broken);
 	mu_run_test (test_sdb_text_load_path_last_line);
 	mu_run_test (test_sdb_text_load_file);
+	mu_run_test (test_strbuf_append);
 	return tests_passed != tests_run;
 }
 
