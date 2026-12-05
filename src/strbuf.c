@@ -1,5 +1,6 @@
-/* sdb - MIT - Copyright 2024 - pancake */
+/* sdb - MIT - Copyright 2024-2026 - pancake */
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -13,31 +14,27 @@ SDB_API StrBuf* strbuf_append(StrBuf *sb, const char *str, const int nl) {
 	if (!sb || !str || nl < 0) {
 		return sb;
 	}
-	int len = strlen (str);
-	if ((sb->len + len + 2) >= sb->size) {
-		size_t newsize = sb->size + len + 256;
+	const size_t len = strlen (str);
+	const size_t limit = (size_t)INT_MAX - 1 - !!nl;
+	if (sb->len < 0 || sb->len > sb->size || (size_t)sb->len > limit || len > limit - sb->len) {
+		return sb;
+	}
+	const size_t needed = (size_t)sb->len + len + 1 + !!nl;
+	if (needed > (size_t)sb->size) {
+		const size_t newsize = needed > INT_MAX - 256? INT_MAX: needed + 256;
 		char *b = (char *)sdb_gh_realloc (sb->buf, newsize);
 		if (!b) {
-			// keep the buffer owned and intact, dropping the append
 			return sb;
 		}
 		sb->buf = b;
 		sb->size = newsize;
 	}
-	if (sb->buf && str) {
-		memcpy (sb->buf + sb->len, str, len);
-		sb->len += len;
-	}
-#define NEWLINE_AFTER_QUERY 1
-#if NEWLINE_AFTER_QUERY
-	if (sb->buf && nl) {
+	memcpy (sb->buf + sb->len, str, len);
+	sb->len += len;
+	if (nl) {
 		sb->buf[sb->len++] = '\n';
-		len++;
 	}
-#endif
-	if (sb->buf) {
-		sb->buf[sb->len] = 0;
-	}
+	sb->buf[sb->len] = 0;
 	return sb;
 }
 
