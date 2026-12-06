@@ -94,6 +94,28 @@ bool test_match_substring_regression(void) {
 	mu_end;
 }
 
+bool test_match_substring_overlap(void) {
+	mu_assert ("overlapping prefix case-sensitive", sdb_match ("aab", "ab"));
+	mu_assert ("repeated prefix case-sensitive", sdb_match ("aaab", "aab"));
+	mu_assert ("partial match then match", sdb_match ("abcabd", "abd"));
+	mu_assert ("overlapping prefix icase", sdb_match ("AAB", "ab?i"));
+	mu_assert ("partial match then match icase", sdb_match ("ABCABD", "abd?i"));
+	mu_assert ("overlapping non-match", !sdb_match ("aaaa", "aab"));
+	mu_assert ("overlapping non-match icase", !sdb_match ("AAAA", "aab?i"));
+	mu_end;
+}
+
+bool test_match_icase_anchors(void) {
+	mu_assert ("icase prefix anchor matches", sdb_match ("Food", "^foo?i"));
+	mu_assert ("icase prefix anchor rejects", !sdb_match ("Bar", "^foo?i"));
+	mu_assert ("icase suffix anchor matches", sdb_match ("Food", "ood$?i"));
+	mu_assert ("icase suffix anchor rejects", !sdb_match ("Foods", "ood$?i"));
+	mu_assert ("icase exact anchor matches", sdb_match ("Food", "^food$?i"));
+	mu_assert ("icase exact anchor rejects", !sdb_match ("Foods", "^food$?i"));
+	mu_assert ("icase exact anchor rejects different", !sdb_match ("Bar", "^food$?i"));
+	mu_end;
+}
+
 bool test_unset_like_glob(void) {
 	Sdb *db = sdb_new0 ();
 	sdb_set (db, "fcnlink.0x100", "a", 0);
@@ -133,6 +155,8 @@ int all_tests() {
 	mu_run_test (test_match_glob_backtrack);
 	mu_run_test (test_match_glob_base64);
 	mu_run_test (test_match_substring_regression);
+	mu_run_test (test_match_substring_overlap);
+	mu_run_test (test_match_icase_anchors);
 	mu_run_test (test_unset_like_glob);
 	mu_run_test (test_unset_like_substring);
 	return tests_passed != tests_run;
