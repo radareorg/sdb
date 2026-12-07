@@ -105,6 +105,28 @@ bool test_match_substring_overlap(void) {
 	mu_end;
 }
 
+bool test_match_substring_long(void) {
+	// patterns over 128 bytes take the heap path
+	char str[1024], pat[304];
+	memset (str, 'a', sizeof (str) - 1);
+	str[sizeof (str) - 1] = 0;
+	memset (pat, 'a', 300);
+	pat[299] = 'b';
+	pat[300] = 0;
+	mu_assert ("long non-match", !sdb_match (str, pat));
+	str[1000] = 'b';
+	mu_assert ("long match", sdb_match (str, pat));
+	strcpy (pat + 300, "?i");
+	pat[299] = 'B';
+	mu_assert ("long match icase", sdb_match (str, pat));
+	char *e = sdb_encode ((const ut8 *)"ab\0aab", 6);
+	mu_assert_notnull (e, "encode");
+	mu_assert ("substring after nul", sdb_match (e, "%aab"));
+	mu_assert ("substring after nul rejects", !sdb_match (e, "%abb"));
+	free (e);
+	mu_end;
+}
+
 bool test_match_icase_anchors(void) {
 	mu_assert ("icase prefix anchor matches", sdb_match ("Food", "^foo?i"));
 	mu_assert ("icase prefix anchor rejects", !sdb_match ("Bar", "^foo?i"));
@@ -156,6 +178,7 @@ int all_tests() {
 	mu_run_test (test_match_glob_base64);
 	mu_run_test (test_match_substring_regression);
 	mu_run_test (test_match_substring_overlap);
+	mu_run_test (test_match_substring_long);
 	mu_run_test (test_match_icase_anchors);
 	mu_run_test (test_unset_like_glob);
 	mu_run_test (test_unset_like_substring);

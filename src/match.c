@@ -68,14 +68,44 @@ static inline bool match_eq(const char *a, const char *b, int n, int icase) {
 	return true;
 }
 
-static inline bool match_contains(const char *a, int alen, const char *b, int blen, int icase) {
-	int i;
-	for (i = 0; i <= alen - blen; i++) {
-		if (match_eq (a + i, b, blen, icase)) {
-			return true;
+// Knuth-Morris-Pratt: linear time even for repeated prefixes, bounded by
+// lengths so it works with embedded nuls
+static bool match_contains(const char *a, int alen, const char *b, int blen, int icase) {
+	int stack_fail[128];
+	int *fail = stack_fail;
+	int i, j;
+	if (blen < 1) {
+		return true;
+	}
+	if (blen > 128) {
+		fail = (int *)sdb_gh_malloc (blen * sizeof (int));
+		if (!fail) {
+			return false;
 		}
 	}
-	return false;
+	// fail[i] is the length of the longest border of b[0..i]
+	fail[0] = 0;
+	for (i = 1, j = 0; i < blen; i++) {
+		while (j > 0 && !chareq (b[i], b[j], icase)) {
+			j = fail[j - 1];
+		}
+		if (chareq (b[i], b[j], icase)) {
+			j++;
+		}
+		fail[i] = j;
+	}
+	for (i = 0, j = 0; i < alen && j < blen; i++) {
+		while (j > 0 && !chareq (a[i], b[j], icase)) {
+			j = fail[j - 1];
+		}
+		if (chareq (a[i], b[j], icase)) {
+			j++;
+		}
+	}
+	if (fail != stack_fail) {
+		sdb_gh_free (fail);
+	}
+	return j == blen;
 }
 
 static inline bool compareString(const char *a, const char *b, int blen, int flags) {
