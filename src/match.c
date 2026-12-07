@@ -5,7 +5,7 @@
 
 static inline int haveSuffix(const char *glob, int glob_len, const char *sfx) {
 	const int sfx_len = strlen (sfx);
-	return (glob_len > sfx_len && !strncmp (glob + glob_len - sfx_len, sfx, sfx_len));
+	return (glob_len >= sfx_len && !strncmp (glob + glob_len - sfx_len, sfx, sfx_len));
 }
 
 static inline int havePrefix(const char *glob, int glob_len, const char *pfx) {
@@ -80,6 +80,7 @@ static bool match_contains(const char *a, int alen, const char *b, int blen, int
 	if (blen > 128) {
 		fail = (int *)sdb_gh_malloc (blen * sizeof (int));
 		if (!fail) {
+			// The boolean API cannot report allocation failure separately.
 			return false;
 		}
 	}
@@ -171,11 +172,6 @@ SDB_API bool sdb_match (const char *str, const char *glob) {
 	}
 	if (memchr (glob, '*', glob_len)) {
 		flags |= SDB_LIKE_GLOB;
-		// a '$' anchor hidden by the stripped '?i' suffix is not seen by
-		// haveSuffix, drop it here so it stays a no-op in glob patterns
-		if (!(flags & SDB_LIKE_END) && glob_len > 0 && glob[glob_len - 1] == '$') {
-			glob_len--;
-		}
 	}
 	return compareString (str, glob, glob_len, flags);
 }

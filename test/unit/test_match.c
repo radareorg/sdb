@@ -138,6 +138,17 @@ bool test_match_icase_anchors(void) {
 	mu_end;
 }
 
+bool test_match_empty_patterns(void) {
+	mu_assert ("empty suffix matches empty", sdb_match ("", "$"));
+	mu_assert ("empty suffix matches nonempty", sdb_match ("abc", "$?i"));
+	mu_assert ("empty suffix icase matches empty", sdb_match ("", "$?i"));
+	mu_assert ("empty exact matches empty", sdb_match ("", "^$"));
+	mu_assert ("empty exact icase matches empty", sdb_match ("", "^$?i"));
+	mu_assert ("empty exact rejects nonempty", !sdb_match ("$", "^$?i"));
+	mu_assert ("empty icase pattern matches", sdb_match ("abc", "?i"));
+	mu_end;
+}
+
 bool test_unset_like_glob(void) {
 	Sdb *db = sdb_new0 ();
 	sdb_set (db, "fcnlink.0x100", "a", 0);
@@ -180,6 +191,7 @@ int all_tests() {
 	mu_run_test (test_match_substring_overlap);
 	mu_run_test (test_match_substring_long);
 	mu_run_test (test_match_icase_anchors);
+	mu_run_test (test_match_empty_patterns);
 	mu_run_test (test_unset_like_glob);
 	mu_run_test (test_unset_like_substring);
 	return tests_passed != tests_run;
