@@ -1186,7 +1186,11 @@ SDB_API bool sdb_dump_dupnext(Sdb *s, char *key, char **value, int *_vlen) {
 				return false;
 			}
 			(*value)[vlen] = 0;
+		} else {
+			s->pos += vlen;
 		}
+	} else {
+		s->pos += vlen;
 	}
 	return true;
 }
