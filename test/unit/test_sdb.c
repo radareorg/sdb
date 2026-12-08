@@ -604,6 +604,52 @@ static bool test_strbuf_append(void) {
 	mu_end;
 }
 
+static bool test_sdb_dump_dupnext_max_key(void) {
+	char long_key[SDB_MAX_KEY];
+	char k[SDB_MAX_KEY];
+	char *v = NULL;
+	int vlen = 0;
+	memset (long_key, 'k', sizeof (long_key) - 1);
+	long_key[sizeof (long_key) - 1] = 0;
+	unlink (".dump_max_key");
+	Sdb *db = sdb_new (NULL, ".dump_max_key", false);
+	mu_assert_true (sdb_disk_create (db), "create disk database");
+	mu_assert_true (sdb_disk_insert (db, long_key, "first"), "insert longest key");
+	mu_assert_true (sdb_disk_insert (db, "next", "second"), "insert key after the longest");
+	mu_assert_true (sdb_disk_finish (db), "finish disk database");
+
+	sdb_dump_begin (db);
+	mu_assert_true (sdb_dump_dupnext (db, k, &v, &vlen), "read longest key");
+	mu_assert_streq (k, long_key, "longest key round trip");
+	mu_assert_streq (v, "first", "value of longest key");
+	mu_assert_eq (vlen, 6, "value length counts the nul");
+	sdb_gh_free (v);
+	mu_assert_true (sdb_dump_dupnext (db, k, &v, NULL), "read entry after longest key");
+	mu_assert_streq (k, "next", "key after longest key");
+	mu_assert_streq (v, "second", "value after longest key");
+	sdb_gh_free (v);
+	mu_assert_false (sdb_dump_dupnext (db, k, &v, NULL), "no more entries");
+
+	sdb_dump_begin (db);
+	mu_assert_true (sdb_dump_dupnext (db, k, NULL, NULL), "read longest key without value");
+	mu_assert_streq (k, long_key, "longest key without value");
+	mu_assert_true (sdb_dump_dupnext (db, k, NULL, NULL), "skip value of longest key");
+	mu_assert_streq (k, "next", "key after skipped value");
+	mu_assert_false (sdb_dump_dupnext (db, k, NULL, NULL), "no more keys");
+
+	sdb_dump_begin (db);
+	mu_assert_true (sdb_dump_dupnext (db, NULL, &v, NULL), "read value without key");
+	mu_assert_streq (v, "first", "value without key");
+	sdb_gh_free (v);
+	mu_assert_true (sdb_dump_dupnext (db, NULL, NULL, &vlen), "skip key and value");
+	mu_assert_eq (vlen, 7, "length of skipped value");
+	mu_assert_false (sdb_dump_dupnext (db, NULL, NULL, NULL), "no more records");
+
+	sdb_disk_unlink (db);
+	sdb_free (db);
+	mu_end;
+}
+
 int all_tests() {
 	// XXX two bugs found with crash
 	mu_run_test (test_sdb_namespace);
@@ -629,6 +675,7 @@ int all_tests() {
 	mu_run_test (test_sdb_text_load_path_last_line);
 	mu_run_test (test_sdb_text_load_file);
 	mu_run_test (test_strbuf_append);
+	mu_run_test (test_sdb_dump_dupnext_max_key);
 	return tests_passed != tests_run;
 }
 
