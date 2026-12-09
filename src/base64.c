@@ -30,9 +30,15 @@ static int sdb_b64_decode(const char in[4], ut8 out[3]) {
 		}
 		v[i] -= 62;
 	}
-	out[0] = v[0] << 2 | v[1] >> 4;
-	out[1] = v[1] << 4 | v[2] >> 2;
-	out[2] = ((v[2] << 6) & 0xc0) | v[3];
+	if (len >= 1) {
+		out[0] = v[0] << 2 | v[1] >> 4;
+	}
+	if (len >= 2) {
+		out[1] = v[1] << 4 | v[2] >> 2;
+	}
+	if (len >= 3) {
+		out[2] = ((v[2] << 6) & 0xc0) | v[3];
+	}
 	return len;
 }
 
@@ -47,7 +53,10 @@ SDB_API void sdb_encode_raw(char *bout, const ut8 *bin, int len) {
 
 SDB_API int sdb_decode_raw(ut8 *bout, const char *bin, int len) {
 	int in, out, ret;
-	for (in = out = 0; in < len; in += 4) {
+	if (!bout || !bin || len < 4) {
+		return 0;
+	}
+	for (in = out = 0; in <= len - 4; in += 4) {
 		ret = sdb_b64_decode (bin + in, bout + out);
 		if (ret < 1) {
 			break;
