@@ -1,1 +1,1 @@
-#define SDB_VERSION "2.6.4"
+#define SDB_VERSION "2.6.6"
