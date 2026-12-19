@@ -84,7 +84,7 @@ endif
 libsdb_static = static_library('libsdb_static', libsdb_sources,
   include_directories: sdb_inc,
   implicit_include_directories: false,
-  install: not meson.is_subproject(),
+  install: false,
   install_rpath: rpath_lib
 )
 
