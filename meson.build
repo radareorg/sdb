@@ -6,8 +6,11 @@ sdb_version = meson.project_version()
 
 is_windows = host_machine.system() == 'windows' ? true: false
 
-if is_windows
+if is_windows and meson.get_compiler('c').get_argument_syntax() == 'msvc'
   libsdb_name = 'libsdb'
+  sdb_libversion = ''
+elif is_windows
+  libsdb_name = 'sdb'
   sdb_libversion = ''
 else
   sdb_libversion = sdb_version
