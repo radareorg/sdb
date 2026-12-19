@@ -604,6 +604,35 @@ static bool test_strbuf_append(void) {
 	mu_end;
 }
 
+static bool test_sdb_decode_raw_bounds(void) {
+	char short_in[3] = { 'Q', 'U', 'J' };
+	ut8 out3[3] = { 0 };
+	int n = sdb_decode_raw (out3, short_in, 3);
+	mu_assert_eq (n, 0, "short non-4-byte block returns 0");
+
+	char tail_in[5] = { 'Q', 'U', 'J', 'D', 'Q' };
+	n = sdb_decode_raw (out3, tail_in, 5);
+	mu_assert_eq (n, 3, "full block decoded before trailing short byte");
+	mu_assert_true (memcmp (out3, "ABC", 3) == 0, "decoded ABC");
+
+	ut8 out1[1] = { 0 };
+	n = sdb_decode_raw (out1, "QQ==", 4);
+	mu_assert_eq (n, 1, "single padded byte decoded");
+	mu_assert_eq (out1[0], 'A', "decoded A");
+
+	ut8 out2[2] = { 0 };
+	n = sdb_decode_raw (out2, "QUJ=", 4);
+	mu_assert_eq (n, 2, "two padded bytes decoded");
+	mu_assert_true (memcmp (out2, "AB", 2) == 0, "decoded AB");
+
+	ut8 sentinel[1] = { 0x5a };
+	n = sdb_decode_raw (sentinel, "====", 4);
+	mu_assert_eq (n, 0, "all-padding block returns 0");
+	mu_assert_eq (sentinel[0], 0x5a, "invalid block does not write output");
+
+	mu_end;
+}
+
 int all_tests() {
 	// XXX two bugs found with crash
 	mu_run_test (test_sdb_namespace);
@@ -629,6 +658,7 @@ int all_tests() {
 	mu_run_test (test_sdb_text_load_path_last_line);
 	mu_run_test (test_sdb_text_load_file);
 	mu_run_test (test_strbuf_append);
+	mu_run_test (test_sdb_decode_raw_bounds);
 	return tests_passed != tests_run;
 }
 
