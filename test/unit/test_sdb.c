@@ -615,20 +615,26 @@ static bool test_sdb_decode_raw_bounds(void) {
 	mu_assert_eq (n, 3, "full block decoded before trailing short byte");
 	mu_assert_true (memcmp (out3, "ABC", 3) == 0, "decoded ABC");
 
-	ut8 out1[1] = { 0 };
+	ut8 out1[3] = { 0 };
 	n = sdb_decode_raw (out1, "QQ==", 4);
 	mu_assert_eq (n, 1, "single padded byte decoded");
 	mu_assert_eq (out1[0], 'A', "decoded A");
 
-	ut8 out2[2] = { 0 };
+	ut8 out2[3] = { 0 };
 	n = sdb_decode_raw (out2, "QUJ=", 4);
 	mu_assert_eq (n, 2, "two padded bytes decoded");
 	mu_assert_true (memcmp (out2, "AB", 2) == 0, "decoded AB");
 
-	ut8 sentinel[1] = { 0x5a };
+	ut8 sentinel[3] = { 0x5a, 0x5a, 0x5a };
 	n = sdb_decode_raw (sentinel, "====", 4);
 	mu_assert_eq (n, 0, "all-padding block returns 0");
-	mu_assert_eq (sentinel[0], 0x5a, "invalid block does not write output");
+	mu_assert_true (sentinel[0] == 0x5a && sentinel[1] == 0x5a && sentinel[2] == 0x5a,
+		"invalid block does not write output");
+
+	n = sdb_decode_raw (sentinel, "Q===", 4);
+	mu_assert_eq (n, 0, "single-char padded block returns 0");
+	mu_assert_true (sentinel[0] == 0x5a && sentinel[1] == 0x5a && sentinel[2] == 0x5a,
+		"single-char padded block does not write output");
 
 	mu_end;
 }

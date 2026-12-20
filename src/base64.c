@@ -18,25 +18,21 @@ static void sdb_b64_encode(const ut8 in[3], char out[4], int len) {
 
 static int sdb_b64_decode(const char in[4], ut8 out[3]) {
 	int len = 3;
-	ut8 i, v[4] = {0};
+	ut8 i, c, v[4] = {0};
 	for (i = 0; i < 4; i++) {
 		if (in[i] < '+' || in[i] > 'z') {
 			return -1;
 		}
-		v[i] = cd64[in[i] - '+'];
-		if (v[i] == '$') {
+		c = cd64[in[i] - '+'];
+		if (c == '$') {
 			len = i ? i - 1: -1;
 			break;
 		}
-		v[i] -= 62;
+		v[i] = c - 62;
 	}
-	if (len >= 1) {
+	if (len > 0) {
 		out[0] = v[0] << 2 | v[1] >> 4;
-	}
-	if (len >= 2) {
 		out[1] = v[1] << 4 | v[2] >> 2;
-	}
-	if (len >= 3) {
 		out[2] = ((v[2] << 6) & 0xc0) | v[3];
 	}
 	return len;
