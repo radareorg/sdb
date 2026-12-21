@@ -12,17 +12,16 @@ The Sdb.Encode and Sdb.Decode static functions are the ones responsible for doin
 	char *str, abc[abc_len];
 	for (i=0; i<abc_len;i++)
 	    abc[i] = 'a'+i;
-	abc[i] = 0;
 	str = sdb_encode (abc, abc_len);
 	sdb_set (DB, "abc", str, 0);
 	free (str);
 
 	str = sdb_decode (
 	    sdb_const_get (
-	        DB, "abc", 0), -1);
+	        DB, "abc", 0), NULL);
 	printf ("> %s\n", str);
 
-Note that if we pass -1 to Sdb.Decode it will perform an strlen() to the first argument to determine its length. If the value is >=0, then it asumes that size to be read from the pointer passed as first argument.
+Note that if we pass -1 to sdb_encode() it will perform a strlen() on the first argument to determine its length. If the value is >=0, then it assumes that size to be read from the pointer passed as first argument.
 
 
 The '%' operator in Sdb.Query can be used to encode or decode an Sdb key from the shell. This eases the usage from command-line for data extraction.

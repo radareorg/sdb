@@ -16,7 +16,7 @@ var SDB = new FFI.Library ("libsdb", {
 ,	"sdb_set": [ "int", ["pointer", "string", "string", "uint32"]]
 ,	"sdb_add": [ "int", ["pointer", "string", "string", "uint32"]]
 ,	"sdb_decode": [ "string", ["string", "pointer"]]
-,	"sdb_encode": [ "string", ["string"]]
+,	"sdb_encode": [ "string", ["string", "int"]]
 ,	"sdb_num_inc": [ "int", ["pointer", "string", "int64", "uint32"]]
 ,	"sdb_num_dec": [ "int", ["pointer", "string", "int64"]]
 ,	"sdb_num_get": [ "int64", ["pointer", "string", "pointer"]]
@@ -49,7 +49,7 @@ exports.open = function (file) {
 	this.unset = function (x, y) { return SDB.sdb_unset (this.o, x, y); }
 	//this.malloc = function (x){ return SDB.malloc (x); }
 	this.exists = function (key) { return SDB.sdb_exists (this.o, key); }
-	this.encode = function (key) { return SDB.sdb_encode(key); }
+	this.encode = function (key) { return SDB.sdb_encode(key, -1); }
 	this.decode = function (key) { return SDB.sdb_decode(key, null); }
 	this.num_inc = function (x, y) { return SDB.sdb_num_inc (this.o, x, y?y:1, 0); }
 	this.num_dec = function (x, y) { return SDB.sdb_num_dec (this.o, x, y, 0); }
