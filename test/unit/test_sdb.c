@@ -637,6 +637,38 @@ static bool test_sdb_decode_raw_bounds(void) {
 	mu_end;
 }
 
+static bool test_sdb_const_get_len_disk(void) {
+	const char *path = "test_const_get_len_disk.sdb";
+	Sdb *db = sdb_new (NULL, path, false);
+	mu_assert_notnull (db, "create disk sdb");
+	sdb_set (db, "k", "hello", 0);
+	sdb_set (db, "arr", "a,b", 0);
+	sdb_set (db, "sorted", "a,c", 0);
+	mu_assert_true (sdb_sync (db), "sync sdb to disk");
+	sdb_free (db);
+
+	db = sdb_new (NULL, path, false);
+	mu_assert_notnull (db, "reopen disk sdb");
+
+	int vlen = -1;
+	const char *v = sdb_const_get_len (db, "k", &vlen, NULL);
+	mu_assert_streq (v, "hello", "disk value");
+	mu_assert_eq (vlen, 5, "disk vlen excludes trailing NUL");
+
+	mu_assert_true (sdb_concat (db, "k", " world", 0), "concat on disk key");
+	mu_assert_streq (sdb_const_get (db, "k", NULL), "hello world", "concatenated disk value");
+
+	mu_assert_true (sdb_array_append (db, "arr", "c", 0), "array append on disk key");
+	mu_assert_streq (sdb_const_get (db, "arr", NULL), "a,b,c", "appended disk array");
+
+	mu_assert_true (sdb_array_add_sorted (db, "sorted", "z", 0), "array add sorted on disk key");
+	mu_assert_streq (sdb_const_get (db, "sorted", NULL), "a,c,z", "sorted disk array");
+
+	sdb_free (db);
+	remove (path);
+	mu_end;
+}
+
 int all_tests() {
 	// XXX two bugs found with crash
 	mu_run_test (test_sdb_namespace);
@@ -663,6 +695,7 @@ int all_tests() {
 	mu_run_test (test_sdb_text_load_file);
 	mu_run_test (test_strbuf_append);
 	mu_run_test (test_sdb_decode_raw_bounds);
+	mu_run_test (test_sdb_const_get_len_disk);
 	return tests_passed != tests_run;
 }
 
