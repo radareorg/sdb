@@ -477,7 +477,9 @@ SDB_API bool sdb_bool_get(Sdb *db, const char *str, ut32 *cas);
 // base64
 SDB_API ut8 *sdb_decode(const char *in, int *len);
 SDB_API char *sdb_encode(const ut8 *bin, int len);
+// bout must hold at least 4 * ((len + 2) / 3) + 1 bytes (NUL-terminated).
 SDB_API void sdb_encode_raw(char *bout, const ut8 *bin, int len);
+// bout must hold at least 3 * (len / 4) bytes (not NUL-terminated).
 SDB_API int sdb_decode_raw(ut8 *bout, const char *bin, int len);
 
 // binfmt
