@@ -254,7 +254,7 @@ SDB_API const char *sdb_const_get_len(Sdb* s, const char *key, int *vlen, ut32 *
 	pos = cdb_datapos (&s->db);
 	const char *val = s->db.map + pos;
 	if (vlen) {
-		if (len > 0 && val[len - 1] == '\0') {
+		if (val[len - 1] == '\0') {
 			len--;
 		}
 		*vlen = len;
