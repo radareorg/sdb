@@ -24,7 +24,7 @@ bool test_sdb_array_push_pop(void) {
 	free (p);
 
 	p = sdb_array_pop (db, "foo", NULL);
-	mu_assert_eq ((int)(size_t)p, (int)(size_t)NULL, "there shouldn't be any element in the array");
+	mu_assert_eq ((int) (size_t)p, (int) (size_t)NULL, "there shouldn't be any element in the array");
 	free (p);
 
 	sdb_free (db);
@@ -45,12 +45,11 @@ bool test_sdb_array_add_remove(void) {
 	mu_assert_streq (sdb_const_get (db, "foo", 0), "foo,cow", "nothing should be deleted");
 	sdb_array_remove (db, "foo", "cow", 0);
 	sdb_array_remove (db, "foo", "foo", 0);
-	mu_assert_eq ((int)(size_t)sdb_const_get (db, "foo", 0), (int)(size_t)NULL, "all elements should be deleted");
+	mu_assert_eq ((int) (size_t)sdb_const_get (db, "foo", 0), (int) (size_t)NULL, "all elements should be deleted");
 
 	sdb_free (db);
 	mu_end;
 }
-
 
 int all_tests() {
 	mu_run_test (test_sdb_array_push_pop);

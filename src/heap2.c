@@ -18,7 +18,7 @@
 #define CUSTOM_SBRK 1
 
 #if CUSTOM_SBRK
-#define SBRK_REGION_SIZE (64 * 1024 * 1024)  // 64 MB
+#define SBRK_REGION_SIZE (64 * 1024 * 1024) // 64 MB
 
 static void *sbrk_base = NULL;
 static void *sbrk_end = NULL;
@@ -26,7 +26,7 @@ static void *sbrk_current = NULL;
 
 static void *sbrk_init() {
 	sbrk_base = mmap (NULL, SBRK_REGION_SIZE, PROT_READ | PROT_WRITE,
-			MAP_PRIVATE , -1, 0);
+		MAP_PRIVATE, -1, 0);
 	if (sbrk_base == MAP_FAILED) {
 		perror ("mmap");
 		return NULL;
@@ -73,7 +73,7 @@ static block_t *free_list = NULL;
 
 // Align size to 8 bytes
 static size_t align8(size_t sz) {
-	return (sz + 7) & ~(size_t)7;
+	return (sz + 7) & ~ (size_t)7;
 }
 
 static void *heap2_realloc(void *data, void *ptr, size_t size) {
@@ -83,7 +83,7 @@ static void *heap2_realloc(void *data, void *ptr, size_t size) {
 		if (size == 0) {
 			return NULL;
 		}
-		size_t req = align8(size);
+		size_t req = align8 (size);
 		// First-fit free list search
 		block_t *prev = NULL, *curr = free_list;
 		while (curr) {
@@ -95,10 +95,10 @@ static void *heap2_realloc(void *data, void *ptr, size_t size) {
 		}
 		if (curr) {
 			// Found a free block; remove or split
-			if (curr->size >= req + sizeof(block_t) + 8) {
+			if (curr->size >= req + sizeof (block_t) + 8) {
 				// Split block
-				block_t *split = (block_t *)((char *)(curr + 1) + req);
-				split->size = curr->size - req - sizeof(block_t);
+				block_t *split = (block_t *) ((char *) (curr + 1) + req);
+				split->size = curr->size - req - sizeof (block_t);
 				split->next = curr->next;
 				curr->size = req;
 				if (prev) {
@@ -114,16 +114,16 @@ static void *heap2_realloc(void *data, void *ptr, size_t size) {
 					free_list = curr->next;
 				}
 			}
-			return (void *)(curr + 1);
+			return (void *) (curr + 1);
 		}
 		// No suitable free block; request from OS
-		size_t total = req + sizeof(block_t);
-		block_t *b = (block_t *)mysbrk((intptr_t)total);
+		size_t total = req + sizeof (block_t);
+		block_t *b = (block_t *)mysbrk ((intptr_t)total);
 		if (b == (void *)-1) {
 			return NULL;
 		}
 		b->size = req;
-		return (void *)(b + 1);
+		return (void *) (b + 1);
 	}
 	// Reallocation or free
 	if (size == 0) {
@@ -145,7 +145,7 @@ static void *heap2_realloc(void *data, void *ptr, size_t size) {
 	if (!newp) {
 		return NULL;
 	}
-	memcpy(newp, ptr, b->size);
+	memcpy (newp, ptr, b->size);
 	// free old block
 	b->next = free_list;
 	free_list = b;
@@ -188,7 +188,7 @@ SDB_API char *sdb_strdup(const char *s) {
 	size_t n = strlen (s) + 1;
 	char *p = (char *)sdb_gh_malloc (n);
 	if (p) {
-		memcpy(p, s, n);
+		memcpy (p, s, n);
 	}
 	return p;
 }

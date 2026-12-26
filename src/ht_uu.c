@@ -7,7 +7,7 @@
 
 typedef uint64_t ut64;
 
-CWISS_DECLARE_FLAT_HASHMAP_DEFAULT(HtUU_, ut64, ut64);
+CWISS_DECLARE_FLAT_HASHMAP_DEFAULT (HtUU_, ut64, ut64);
 
 struct HtUU_t {
 	HtUU_ inner;

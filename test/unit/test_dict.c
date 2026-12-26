@@ -37,11 +37,11 @@ int main() {
 		printf ("%d: %d\n", i, dict_stats (&m, i));
 	}
 #if 0
-	dict_set(&m, dict_hash("username"), 1024, NULL);
-	dict_set(&m, 32, 212, strdup("test"));
-	dict_del(&m, dict_hash("username"));
-	printf ("%d\n", (int)dict_get(&m, dict_hash("username")));
-	printf ("%s\n", dict_getu(&m, 32)); //dict_hash("username")));
+	dict_set (&m, dict_hash ("username"), 1024, NULL);
+	dict_set (&m, 32, 212, strdup ("test"));
+	dict_del (&m, dict_hash ("username"));
+	printf ("%d\n", (int)dict_get (&m, dict_hash ("username")));
+	printf ("%s\n", dict_getu (&m, 32)); //dict_hash("username")));
 #endif
 	dict_fini (&m);
 	return 0;

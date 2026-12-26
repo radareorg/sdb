@@ -6,14 +6,14 @@ extern "C" {
 #endif
 
 #if defined (__GNUC__) && defined (__cplusplus)
-#define SDB_FUNCTION ((const char*) (__PRETTY_FUNCTION__))
+#define SDB_FUNCTION ((const char *) (__PRETTY_FUNCTION__))
 #elif defined(__STDC__) && defined (__STDC_VERSION__) && __STDC_VERSION__ >= 199901L
-#define SDB_FUNCTION ((const char*) (__func__))
+#define SDB_FUNCTION ((const char *) (__func__))
 #elif defined (__GNUC__) || (defined(_MSC_VER) && (_MSC_VER > 1300))
-#define SDB_FUNCTION ((const char*) (__FUNCTION__))
+#define SDB_FUNCTION ((const char *) (__FUNCTION__))
 #else
 #warning Do not know how to get function name in this setup
-#define SDB_FUNCTION ((const char*) ("???"))
+#define SDB_FUNCTION ((const char *) ("???"))
 #endif
 
 /*
@@ -30,8 +30,8 @@ extern "C" {
 
 #if SDB_CHECKS_LEVEL == 0
 
-#define sdb_return_if_fail(expr) do { ; } while(0)
-#define sdb_return_val_if_fail(expr, val) do { ; } while(0)
+#define sdb_return_if_fail(expr) do {; } while (0)
+#define sdb_return_val_if_fail(expr, val) do {; } while (0)
 
 #elif SDB_CHECKS_LEVEL == 1 || SDB_CHECKS_LEVEL == 2 // SDB_CHECKS_LEVEL
 
@@ -78,10 +78,10 @@ extern "C" {
 
 #include <assert.h>
 
-#define sdb_return_if_fail(expr) do { assert (expr); } while(0)
-#define sdb_return_val_if_fail(expr, val) do { assert (expr); } while(0)
-#define sdb_return_if_reached() do { assert (false); } while(0)
-#define sdb_return_val_if_reached(val) do { assert (false); } while(0)
+#define sdb_return_if_fail(expr) do { assert (expr); } while (0)
+#define sdb_return_val_if_fail(expr, val) do { assert (expr); } while (0)
+#define sdb_return_if_reached() do { assert (false); } while (0)
+#define sdb_return_val_if_reached(val) do { assert (false); } while (0)
 
 #endif // SDB_CHECKS_LEVEL
 

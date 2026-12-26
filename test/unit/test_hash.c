@@ -102,7 +102,7 @@ bool test_ht_insert_collision(void) {
 }
 
 ut32 key2hash(const void *key) {
-	return atoi(key);
+	return atoi (key);
 }
 
 bool test_ht_grow(void) {
@@ -154,8 +154,8 @@ bool test_ht_kvp(void) {
 	mu_end;
 }
 
-Person* duplicate_person(Person *p) {
-	Person* c = malloc (sizeof (Person));
+Person *duplicate_person(Person *p) {
+	Person *c = malloc (sizeof (Person));
 	c->name = strdup (p->name);
 	c->age = p->age;
 	return c;
@@ -177,21 +177,21 @@ bool test_ht_general(void) {
 	bool found = false;
 	Person *p, *person1 = malloc (sizeof (Person));
 	if (!person1) {
-		mu_cleanup_fail(err_malloc, "person1 malloc");
+		mu_cleanup_fail (err_malloc, "person1 malloc");
 	}
 	person1->name = strdup ("radare");
 	person1->age = 10;
 
 	Person *person2 = malloc (sizeof (Person));
 	if (!person2) {
-		mu_cleanup_fail(err_free_person1, "person2 malloc");
+		mu_cleanup_fail (err_free_person1, "person2 malloc");
 	}
 	person2->name = strdup ("pancake");
 	person2->age = 9000;
 
 	HtPP *ht = ht_pp_new ((HtPPDupValue)duplicate_person, free_kv, (HtPPCalcSizeV)calcSizePerson);
 	if (!ht) {
-		mu_cleanup_fail(err_free_persons, "ht alloc");
+		mu_cleanup_fail (err_free_persons, "ht alloc");
 	}
 	ht_pp_insert (ht, "radare", (void *)person1);
 	ht_pp_insert (ht, "pancake", (void *)person2);
@@ -222,13 +222,13 @@ bool test_ht_general(void) {
 	mu_assert_eq (p->age, 10, "wrong age");
 
 	ht_pp_free (ht);
- err_free_persons:
+err_free_persons:
 	free (person2->name);
 	free (person2);
- err_free_person1:
+err_free_person1:
 	free (person1->name);
 	free (person1);
- err_malloc:
+err_malloc:
 	mu_cleanup_end;
 }
 
@@ -274,7 +274,7 @@ bool should_not_be_caled(void *user, const char *k, void *v) {
 
 bool test_empty_ht(void) {
 	HtPP *ht = ht_pp_new0 ();
-	ht_pp_foreach (ht, (HtPPForeachCallback) should_not_be_caled, NULL);
+	ht_pp_foreach (ht, (HtPPForeachCallback)should_not_be_caled, NULL);
 	void *r = ht_pp_find (ht, "key1", NULL);
 	mu_assert_null (r, "key1 should not be present");
 	ht_pp_free (ht);
@@ -512,7 +512,7 @@ bool test_foreach_delete(void) {
 	ht_up_insert (ht, ht->size * 3, "value4");
 
 	ht_up_foreach (ht, foreach_delete_cb, ht);
-	ht_up_foreach (ht, (HtUPForeachCallback) should_not_be_caled, NULL);
+	ht_up_foreach (ht, (HtUPForeachCallback)should_not_be_caled, NULL);
 
 	ht_up_free (ht);
 	mu_end;

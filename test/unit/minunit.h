@@ -10,14 +10,14 @@
 #include <stdio.h>
 #include <string.h>
 
-#define TRED     "\x1b[31m"
-#define TGREEN   "\x1b[32m"
-#define TYELLOW  "\x1b[33m"
-#define TBLUE    "\x1b[34m"
+#define TRED "\x1b[31m"
+#define TGREEN "\x1b[32m"
+#define TYELLOW "\x1b[33m"
+#define TBLUE "\x1b[34m"
 #define TMAGENTA "\x1b[35m"
-#define TCYAN    "\x1b[36m"
-#define TBOLD    "\x1b[1m"
-#define TRESET   "\x1b[0m"
+#define TCYAN "\x1b[36m"
+#define TBOLD "\x1b[1m"
+#define TRESET "\x1b[0m"
 #endif
 
 #define MU_PASSED 1
@@ -31,9 +31,9 @@ void sprint_mem(char *out, const char *buf, size_t len) {
 	*out = '\0';
 	for (i = 0; i < len; i++) {
 		if (i > 0) {
-			sprintf(out + strlen(out), " ");
+			sprintf (out + strlen (out), " ");
 		}
-		sprintf (out + strlen(out), "%02x", buf[i]);
+		sprintf (out + strlen (out), "%02x", buf[i]);
 	}
 }
 
@@ -52,11 +52,11 @@ void sprint_mem(char *out, const char *buf, size_t len) {
 		} \
 	} while (0)
 
-#define mu_psyserror(message) do { perror(message); mu_perror(message); } while (0)
+#define mu_psyserror(message) do { perror (message); mu_perror (message); } while (0)
 
-#define mu_fail(message) do { mu_perror(message); if (mu_test_status != MU_TEST_BROKEN) return MU_ERR; } while(0)
+#define mu_fail(message) do { mu_perror (message); if (mu_test_status != MU_TEST_BROKEN) return MU_ERR; } while (0)
 
-#define mu_ignore do { printf(TYELLOW "IGN\n" TRESET); return MU_PASSED; } while(0)
+#define mu_ignore do { printf (TYELLOW "IGN\n" TRESET); return MU_PASSED; } while (0)
 
 #define mu_end do { \
 		printf(TGREEN "OK\n" TRESET); \
@@ -68,7 +68,7 @@ void sprint_mem(char *out, const char *buf, size_t len) {
 		else { return retval; } \
 } while(0)
 
-#define mu_sysfail(message) do { perror(message); mu_fail(message); } while(0)
+#define mu_sysfail(message) do { perror (message); mu_fail (message); } while (0)
 
 #define mu_assert_true(actual, message) do { \
 		bool act__ = (actual); \
@@ -189,8 +189,8 @@ void sprint_mem(char *out, const char *buf, size_t len) {
 
 #define mu_run_test(test, ...) mu_run_test_named (test, #test, __VA_ARGS__)
 
-#define mu_cleanup_fail(label, message) do { mu_perror(message); retval = MU_ERR; goto label; } while(0)
-#define mu_cleanup_sysfail(label, message) do { mu_psyserror(message); retval = MU_ERR; goto label; } while(0)
+#define mu_cleanup_fail(label, message) do { mu_perror (message); retval = MU_ERR; goto label; } while (0)
+#define mu_cleanup_sysfail(label, message) do { mu_psyserror (message); retval = MU_ERR; goto label; } while (0)
 int tests_run = 0;
 int tests_passed = 0;
 int mu_test_status = MU_TEST_UNBROKEN;

@@ -61,7 +61,7 @@ SDB_API int sdb_journal_load(Sdb *s) {
 	if (sz < 1) {
 		return 0;
 	}
-	if (lseek (fd, 0, SEEK_SET) == (off_t) -1) {
+	if (lseek (fd, 0, SEEK_SET) == (off_t)-1) {
 		return 0;
 	}
 	str = (char *)sdb_gh_malloc (sz + 1);
@@ -87,7 +87,7 @@ SDB_API int sdb_journal_load(Sdb *s) {
 	}
 	// Ensure null termination
 	str[total_read] = 0;
-	for (cur = str; ; ) {
+	for (cur = str;;) {
 		ptr = strchr (cur, '\n');
 		if (!ptr) {
 			break;
@@ -97,7 +97,7 @@ SDB_API int sdb_journal_load(Sdb *s) {
 		if (eq) {
 			*eq++ = 0;
 			sdb_set (s, cur, eq, 0);
-			changes ++;
+			changes++;
 		}
 		cur = ptr + 1;
 	}

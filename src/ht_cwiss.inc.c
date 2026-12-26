@@ -11,7 +11,7 @@
  * The cwisstable map copies entries on insert (dup'ing owned keys via the
  * declared copy policy), so keys passed in are never stored directly. */
 
-SDB_API HT *HT_(new0)(void) {
+SDB_API HT * HT_(new0)(void) {
 	HT *hm = (HT *)sdb_gh_calloc (1, sizeof (HT));
 	if (hm) {
 		hm->inner = CW_(new) (0);
@@ -19,20 +19,20 @@ SDB_API HT *HT_(new0)(void) {
 	return hm;
 }
 
-SDB_API void HT_(free)(HT *hm) {
+SDB_API void HT_(free)(HT * hm) {
 	if (hm) {
 		CW_(destroy) (&hm->inner);
 		sdb_gh_free (hm);
 	}
 }
 
-SDB_API bool HT_(insert)(HT *hm, HT_KEY key, ut64 value) {
+SDB_API bool HT_(insert)(HT * hm, HT_KEY key, ut64 value) {
 	assert (hm);
 	CW_(Entry) entry = { .key = (CW_(Key))key, .val = value };
 	return CW_(insert) (&hm->inner, &entry).inserted;
 }
 
-SDB_API bool HT_(update)(HT *hm, HT_KEY key, ut64 value) {
+SDB_API bool HT_(update)(HT * hm, HT_KEY key, ut64 value) {
 	assert (hm);
 	CW_(Entry) entry = { .key = (CW_(Key))key, .val = value };
 	CW_(Insert) result = CW_(insert) (&hm->inner, &entry);
@@ -44,7 +44,7 @@ SDB_API bool HT_(update)(HT *hm, HT_KEY key, ut64 value) {
 }
 
 // Update the key of an element in the hashtable
-SDB_API bool HT_(update_key)(HT *hm, HT_KEY old_key, HT_KEY new_key) {
+SDB_API bool HT_(update_key)(HT * hm, HT_KEY old_key, HT_KEY new_key) {
 	assert (hm);
 	CW_(Iter) iter = CW_(find) (&hm->inner, (const CW_(Key) *)&old_key);
 	CW_(Entry) *entry = CW_(Iter_get) (&iter);
@@ -62,12 +62,12 @@ SDB_API bool HT_(update_key)(HT *hm, HT_KEY old_key, HT_KEY new_key) {
 	return CW_(erase) (&hm->inner, (const CW_(Key) *)&old_key);
 }
 
-SDB_API bool HT_(delete)(HT *hm, HT_KEY key) {
+SDB_API bool HT_(delete)(HT * hm, HT_KEY key) {
 	assert (hm);
 	return CW_(erase) (&hm->inner, (const CW_(Key) *)&key);
 }
 
-SDB_API ut64 HT_(find)(HT *hm, HT_KEY key, bool *found) {
+SDB_API ut64 HT_(find)(HT * hm, HT_KEY key, bool *found) {
 	assert (hm);
 	if (found) {
 		*found = false;
@@ -86,7 +86,7 @@ SDB_API ut64 HT_(find)(HT *hm, HT_KEY key, bool *found) {
 // Iterates over all elements in the hashtable, calling the cb function on each Kv.
 // If the cb returns false, the iteration is stopped.
 // cb should not modify the hashtable.
-SDB_API void HT_(foreach)(HT *hm, HT_CB cb, void *user) {
+SDB_API void HT_(foreach)(HT * hm, HT_CB cb, void *user) {
 	assert (hm);
 	CW_(CIter) iter;
 	const CW_(Entry) *entry;

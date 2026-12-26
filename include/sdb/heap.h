@@ -16,7 +16,7 @@ typedef struct sdb_global_heap_t {
 	void *data;
 } SdbGlobalHeap;
 
-SDB_API SdbGlobalHeap *sdb_gh (void);
+SDB_API SdbGlobalHeap *sdb_gh(void);
 
 static inline void sdb_gh_use(const SdbGlobalHeap *gh) {
 	SdbGlobalHeap *gheap = sdb_gh ();
@@ -38,7 +38,7 @@ static inline void *sdb_gh_malloc(size_t size) {
 	SdbGlobalHeap *gheap = sdb_gh ();
 	if (gheap->realloc) {
 		void *ptr = gheap->realloc (gheap->data, NULL, size);
-//		eprintf ("malloc %p\n" , ptr);
+		//		eprintf ("malloc %p\n" , ptr);
 		return ptr;
 	}
 	return malloc (size);
@@ -58,7 +58,7 @@ static inline void sdb_gh_free(void *ptr) {
 		return;
 	}
 	if (gheap->realloc) {
-// 		eprintf ("free ptr %p\n" , ptr);
+		// 		eprintf ("free ptr %p\n" , ptr);
 		gheap->realloc (gheap->data, ptr, 0);
 	} else {
 		free (ptr);

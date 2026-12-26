@@ -5,11 +5,11 @@
 #include "sdb/heap.h"
 
 #if 0
-  1 128= 7s / 32
-  2 64 = 7s / 30s
-  3 32 = 6s / 30s
-  4 24 = 6s / 30s
-  5 4  = 7s / 30s
+1 128 = 7s / 32
+2 64 = 7s / 30s
+3 32 = 6s / 30s
+4 24 = 6s / 30s
+5 4 = 7s / 30s
 #endif
 
 #define MERGELIMIT 24
@@ -82,12 +82,12 @@ static SdbListIter *_merge(SdbListIter *first, SdbListIter *second, SdbListCompa
 	return head;
 }
 
-static SdbListIter * _sdb_list_split(SdbListIter *head) {
+static SdbListIter *_sdb_list_split(SdbListIter *head) {
 	SdbListIter *fast;
 	SdbListIter *slow;
 	if (!head || !head->n) {
 		return head;
-	} 
+	}
 	slow = head;
 	fast = head;
 	int count = 0;
@@ -104,7 +104,7 @@ static SdbListIter * _sdb_list_split(SdbListIter *head) {
 	return tmp;
 }
 
-static SdbListIter * _merge_sort(SdbListIter *head, SdbListComparator cmp) {
+static SdbListIter *_merge_sort(SdbListIter *head, SdbListComparator cmp) {
 	if (!head || !head->n) {
 		return head;
 	}
@@ -302,10 +302,10 @@ SDB_API int ls_join(SdbList *list1, SdbList *list2) {
 	if (!list1 || !list2) {
 		return 0;
 	}
-	if (!(list2->length)) {
+	if (! (list2->length)) {
 		return 0;
 	}
-	if (!(list1->length)) {
+	if (! (list1->length)) {
 		list1->head = list2->head;
 		list1->tail = list2->tail;
 	} else {
@@ -319,7 +319,6 @@ SDB_API int ls_join(SdbList *list1, SdbList *list2) {
 	list1->sorted = false;
 	return 1;
 }
-
 
 SDB_API SdbListIter *ls_insert(SdbList *list, int n, void *data) {
 	SdbListIter *it, *item;
@@ -350,7 +349,6 @@ SDB_API SdbListIter *ls_insert(SdbList *list, int n, void *data) {
 	return ls_append (list, data);
 }
 
-
 SDB_API void *ls_pop_head(SdbList *list) {
 	void *data = NULL;
 	SdbListIter *iter;
@@ -371,7 +369,6 @@ SDB_API void *ls_pop_head(SdbList *list) {
 	}
 	return NULL;
 }
-
 
 SDB_API int ls_del_n(SdbList *list, int n) {
 	SdbListIter *it;

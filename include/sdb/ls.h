@@ -44,8 +44,8 @@ typedef struct ls_t {
 #define ls_head(x) x->head
 #define ls_tail(x) x->tail
 #define ls_unref(x) x
-#define ls_iter_get(x) x->data; x=x->n
-#define ls_iter_next(x) (x?1:0)
+#define ls_iter_get(x) x->data; x = x->n
+#define ls_iter_next(x) (x? 1: 0)
 #define ls_iter_cur(x) x->p
 #define ls_iter_unref(x) x
 #define ls_length(x) x->length
@@ -69,7 +69,7 @@ SDB_API void ls_split(SdbList *list, void *ptr);
 SDB_API void ls_split_iter(SdbList *list, SdbListIter *iter);
 SDB_API void *ls_get_n(SdbList *list, int n);
 SDB_API void *ls_get_top(SdbList *list);
-#define ls_push(x,y) ls_append(x,y)
+#define ls_push(x,y) ls_append (x, y)
 SDB_API void *ls_pop(SdbList *list);
 SDB_API void ls_reverse(SdbList *list);
 SDB_API SdbList *ls_clone(SdbList *list);

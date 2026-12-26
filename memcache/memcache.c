@@ -26,7 +26,7 @@ void mcsdb_flush(McSdb *ms) {
 
 void mcsdb_free(McSdb *ms) {
 	int i;
-	for (i=0; i<ms->nfds; i++)
+	for (i = 0; i < ms->nfds; i++)
 		net_close (ms->fds[i].fd);
 	sdb_sync (ms->sdb);
 	sdb_free (ms->sdb);
@@ -77,7 +77,7 @@ void mcsdb_append(McSdb *ms, const char *key, ut64 exptime, const char *body) {
 		int alen = strlen (a);
 		b = malloc (1 + len + alen);
 		memcpy (b, a, alen);
-		strcpy (b+alen, body);
+		strcpy (b + alen, body);
 		sdb_set (ms->sdb, key, b, 0);
 		free (b);
 		free (a);
@@ -94,7 +94,7 @@ void mcsdb_prepend(McSdb *ms, const char *key, ut64 exptime, const char *body) {
 		int alen = strlen (a);
 		b = malloc (1 + len + alen);
 		strcpy (b, body);
-		strcpy (b+len, a);
+		strcpy (b + len, a);
 		sdb_set (ms->sdb, key, b, 0);
 		free (b);
 		free (a);
@@ -140,7 +140,7 @@ char *mcsdb_get(McSdb *ms, const char *key, ut64 *exptime, ut32 *cas) {
 int mcsdb_remove(McSdb *ms, const char *key, ut64 exptime) {
 	if (!sdb_exists (ms->sdb, key))
 		return 0;
-	if (exptime>0) {
+	if (exptime > 0) {
 		sdb_expire_set (ms->sdb, key, exptime, 0);
 		return 0;
 	}

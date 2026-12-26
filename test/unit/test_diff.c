@@ -1,4 +1,3 @@
-
 #include <sdb/sdb.h>
 #include "minunit.h"
 
@@ -61,7 +60,7 @@ void diff_cb(const SdbDiff *diff, void *user) {
 
 static bool diff_str(Sdb *a, Sdb *b, char **diff) {
 	Ctx ctx = { 0 };
-	bool eq = sdb_diff (a, b, diff ? diff_cb : NULL, diff ? &ctx : NULL);
+	bool eq = sdb_diff (a, b, diff? diff_cb: NULL, diff? &ctx: NULL);
 	if (diff) {
 		*diff = strdup (ctx.buf);
 	}
@@ -126,7 +125,7 @@ bool test_sdb_diff_ns() {
 	mu_assert_streq (diff,
 		"-NS test\n"
 		"-NS test/subspace\n"
-   		"-   test/subspace/here=lol\n"
+		"-   test/subspace/here=lol\n"
 		"-   test/subspace/some=values\n"
 		"-   test/subspace/are=saved\n"
 		"-   test/a=123\n"
@@ -162,7 +161,7 @@ bool test_sdb_diff_ns_sub() {
 	mu_assert ("sub ns removed (diff)", !diff_str (a, b, &diff));
 	mu_assert_streq (diff,
 		"-NS test/subspace\n"
-   		"-   test/subspace/here=lol\n"
+		"-   test/subspace/here=lol\n"
 		"-   test/subspace/some=values\n"
 		"-   test/subspace/are=saved\n", "sub ns removed diff");
 	free (diff);
@@ -192,7 +191,7 @@ bool test_sdb_diff_kv() {
 	mu_assert ("kv removed (diff)", !diff_str (a, b, &diff));
 	mu_assert_streq (diff,
 		"-   test/a=123\n"
-  		"-   more=stuff\n", "ns removed diff");
+		"-   more=stuff\n", "ns removed diff");
 	free (diff);
 
 	mu_assert ("kv added (no diff)", !diff_str (b, a, NULL));
@@ -245,5 +244,5 @@ int main(int argc, char **argv) {
 	//sdb_query (sdb, "***");
 	//test_sdb_free (sdb);
 	//return 0;
-	return all_tests();
+	return all_tests ();
 }

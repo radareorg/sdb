@@ -5,7 +5,7 @@
 #include "sdb/heap.h"
 #include "sdb/cwisstable.h"
 
-CWISS_DECLARE_FLAT_HASHMAP_DEFAULT(HtPU_, void*, ut64);
+CWISS_DECLARE_FLAT_HASHMAP_DEFAULT (HtPU_, void *, ut64);
 
 struct HtPU_t {
 	HtPU_ inner;

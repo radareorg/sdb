@@ -22,7 +22,7 @@ extern "C" {
 #define HT_(name) HtPP##name
 #define KEY_TYPE void *
 #define VALUE_TYPE void *
-#define KEY_TO_HASH(x) ((ut32)(uintptr_t)(x))
+#define KEY_TO_HASH(x) ((ut32) (uintptr_t) (x))
 #define HT_NULL_VALUE NULL
 #elif HT_TYPE == 2
 #define HtName_(name) name##UP
@@ -30,7 +30,7 @@ extern "C" {
 #define HT_(name) HtUP##name
 #define KEY_TYPE ut64
 #define VALUE_TYPE void *
-#define KEY_TO_HASH(x) ((ut32)(x))
+#define KEY_TO_HASH(x) ((ut32) (x))
 #define HT_NULL_VALUE 0
 #elif HT_TYPE == 3
 #define HtName_(name) name##UU
@@ -38,7 +38,7 @@ extern "C" {
 #define HT_(name) HtUU##name
 #define KEY_TYPE ut64
 #define VALUE_TYPE ut64
-#define KEY_TO_HASH(x) ((ut32)(x))
+#define KEY_TO_HASH(x) ((ut32) (x))
 #define HT_NULL_VALUE 0
 #else
 #define HtName_(name) name##PU
@@ -46,7 +46,7 @@ extern "C" {
 #define HT_(name) HtPU##name
 #define KEY_TYPE void *
 #define VALUE_TYPE ut64
-#define KEY_TO_HASH(x) ((ut32)(uintptr_t)(x))
+#define KEY_TO_HASH(x) ((ut32) (uintptr_t) (x))
 #define HT_NULL_VALUE 0
 #endif
 
@@ -82,46 +82,46 @@ typedef struct Ht_(bucket_t) {
 
 /* Options contain all the settings of the hashtable */
 typedef struct Ht_(options_t) {
-	HT_(ListComparator) cmp;   	// Function for comparing values. Returns 0 if eq.
-	HT_(HashFunction) hashfn;  	// Function for hashing items in the hash table.
-	HT_(DupKey) dupkey;		// Function for making a copy of key
-	HT_(DupValue) dupvalue;  	// Function for making a copy of value
-	HT_(CalcSizeK) calcsizeK;	// Function to determine the key's size
-	HT_(CalcSizeV) calcsizeV;  	// Function to determine the value's size
-	HT_(KvFreeFunc) freefn;  	// Function to free the keyvalue store
-	size_t elem_size;		// Size of each HtKv element (useful for subclassing like SdbKv)
+	HT_(ListComparator) cmp; // Function for comparing values. Returns 0 if eq.
+	HT_(HashFunction) hashfn; // Function for hashing items in the hash table.
+	HT_(DupKey) dupkey; // Function for making a copy of key
+	HT_(DupValue) dupvalue; // Function for making a copy of value
+	HT_(CalcSizeK) calcsizeK; // Function to determine the key's size
+	HT_(CalcSizeV) calcsizeV; // Function to determine the value's size
+	HT_(KvFreeFunc) freefn; // Function to free the keyvalue store
+	size_t elem_size; // Size of each HtKv element (useful for subclassing like SdbKv)
 } HT_(Options);
 
 /* Ht is the hashtable structure */
 typedef struct Ht_(t) {
-	HT_(Bucket) *table;  // Actual table.
+	HT_(Bucket) *table; // Actual table.
 	HT_(Options) opt;
-	ut32 size;	  // size of the hash table in buckets.
-	ut32 count;	  // number of stored elements.
+	ut32 size; // size of the hash table in buckets.
+	ut32 count; // number of stored elements.
 	ut32 prime_idx;
 } HtName_(Ht);
 
 // Create a new Ht with the provided Options
-SDB_API HtName_(Ht)* Ht_(new_opt)(HT_(Options) *opt);
+SDB_API HtName_(Ht) *Ht_(new_opt)(HT_(Options) *opt);
 // Destroy a hashtable and all of its entries.
-SDB_API void Ht_(free)(HtName_(Ht)* ht);
+SDB_API void Ht_(free)(HtName_(Ht) *ht);
 // Insert a new Key-Value pair into the hashtable. If the key already exists, returns false.
-SDB_API bool Ht_(insert)(HtName_(Ht)* ht, const KEY_TYPE key, VALUE_TYPE value);
+SDB_API bool Ht_(insert)(HtName_(Ht) *ht, const KEY_TYPE key, VALUE_TYPE value);
 // Insert a new Key-Value pair into the hashtable, or updates the value if the key already exists.
-SDB_API bool Ht_(update)(HtName_(Ht)* ht, const KEY_TYPE key, VALUE_TYPE value);
+SDB_API bool Ht_(update)(HtName_(Ht) *ht, const KEY_TYPE key, VALUE_TYPE value);
 // Update the key of an element in the hashtable
-SDB_API bool Ht_(update_key)(HtName_(Ht)* ht, const KEY_TYPE old_key, const KEY_TYPE new_key);
+SDB_API bool Ht_(update_key)(HtName_(Ht) *ht, const KEY_TYPE old_key, const KEY_TYPE new_key);
 // Delete a key from the hashtable.
-SDB_API bool Ht_(delete)(HtName_(Ht)* ht, const KEY_TYPE key);
+SDB_API bool Ht_(delete)(HtName_(Ht) *ht, const KEY_TYPE key);
 // Find the value corresponding to the matching key.
-SDB_API VALUE_TYPE Ht_(find)(HtName_(Ht)* ht, const KEY_TYPE key, bool* found);
+SDB_API VALUE_TYPE Ht_(find) (HtName_(Ht) *ht, const KEY_TYPE key, bool *found);
 // Iterates over all elements in the hashtable, calling the cb function on each Kv.
 // If the cb returns false, the iteration is stopped.
 // cb should not modify the hashtable.
 // NOTE: cb can delete the current element, but it should be avoided
 SDB_API void Ht_(foreach)(HtName_(Ht) *ht, HT_(ForeachCallback) cb, void *user);
 
-SDB_API HT_(Kv)* Ht_(find_kv)(HtName_(Ht)* ht, const KEY_TYPE key, bool* found);
+SDB_API HT_(Kv) *Ht_(find_kv)(HtName_(Ht) *ht, const KEY_TYPE key, bool *found);
 SDB_API bool Ht_(insert_kv)(HtName_(Ht) *ht, HT_(Kv) *kv, bool update);
 
 #ifdef __cplusplus

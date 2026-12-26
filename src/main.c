@@ -76,7 +76,7 @@ static int write_null(void) {
 #define BS 128
 #define USE_SLURPIN 1
 
-static char *slurp(FILE *f, size_t *sz) {
+static char *slurp(FILE * f, size_t *sz) {
 	int blocksize = BS;
 	static size_t bufsize = BS;
 	static char *next = NULL;
@@ -164,7 +164,7 @@ static char *slurp(FILE *f, size_t *sz) {
 					if (!*next) {
 						next = NULL;
 					} else {
-					//	continue;
+						//	continue;
 					}
 				} else {
 					next = NULL;
@@ -216,7 +216,7 @@ static void synchronize(int sig UNUSED) {
 }
 #endif
 
-static char* get_name(const char*name) {
+static char *get_name(const char *name) {
 	if (!name || !*name) {
 		return NULL;
 	}
@@ -230,7 +230,7 @@ static char* get_name(const char*name) {
 	}
 	char *n = sdb_strdup (name);
 	char *v, *d = n;
-	for (v = (char*)n; *v; v++) {
+	for (v = (char *)n; *v; v++) {
 		if (*v == '.') {
 			break;
 		}
@@ -240,7 +240,7 @@ static char* get_name(const char*name) {
 	return n;
 }
 
-static char* get_cname(const char*name) {
+static char *get_cname(const char *name) {
 	if (!name || !*name) {
 		return NULL;
 	}
@@ -252,13 +252,13 @@ static char* get_cname(const char*name) {
 		}
 		l--;
 	}
-	size_t name_len = strlen(name);
+	size_t name_len = strlen (name);
 	char *n = (char *)sdb_gh_malloc (name_len + 1);
 	if (!n) {
 		return NULL;
 	}
 	char *v, *d = n;
-	for (v = (char*)name; *v; v++) {
+	for (v = (char *)name; *v; v++) {
 		if (*v == '/' || *v == '-') {
 			*d++ = '_';
 			continue;
@@ -282,37 +282,37 @@ static char *escape(const char *b, int ch) {
 		if (*b == ch) {
 			*c++ = '_';
 		} else
-		switch (*b) {
-		case '"':
-			*c++ = '\\';
-			*c++ = '"';
-			break;
-		case '\\':
-			*c++ = '\\';
-			*c++ = '\\';
-			break;
-		case '\r':
-			*c++ = '\\';
-			*c++ = 'r';
-			break;
-		case '\n':
-			*c++ = '\\';
-			*c++ = 'n';
-			break;
-		case '\t':
-			*c++ = '\\';
-			*c++ = 't';
-			break;
+			switch (*b) {
+			case '"':
+				*c++ = '\\';
+				*c++ = '"';
+				break;
+			case '\\':
+				*c++ = '\\';
+				*c++ = '\\';
+				break;
+			case '\r':
+				*c++ = '\\';
+				*c++ = 'r';
+				break;
+			case '\n':
+				*c++ = '\\';
+				*c++ = 'n';
+				break;
+			case '\t':
+				*c++ = '\\';
+				*c++ = 't';
+				break;
 #if 0
-		case ' ':
-			*c++ = '\\';
-			*c++ = 's';
-			break;
+			case ' ':
+				*c++ = '\\';
+				*c++ = 's';
+				break;
 #endif
-		default:
-			*c++ = *b;
-			break;
-		}
+			default:
+				*c++ = *b;
+				break;
+			}
 		b++;
 	}
 	return a;
@@ -374,9 +374,9 @@ static int sdb_dump(MainOptions *mo) {
 	case CGEN:
 	case PERF:
 		{
-		char *s = sdb_cgen_header (cname, mo->textmode);
-		printf ("%s", s);
-		sdb_gh_free (s);
+			char *s = sdb_cgen_header (cname, mo->textmode);
+			printf ("%s", s);
+			sdb_gh_free (s);
 		}
 		break;
 	case JSON:
@@ -397,7 +397,7 @@ static int sdb_dump(MainOptions *mo) {
 		}
 		SdbKv *kv;
 		SdbListIter *it;
-		ls_foreach_cast (l, it, SdbKv*, kv) {
+		ls_foreach_cast (l, it, SdbKv *, kv) {
 			const char *sk = sdbkv_key (kv);
 			const char *sv = sdbkv_value (kv);
 			if (sv && *sv && grep && !strstr (sk, expgrep) && !strstr (sv, expgrep)) {
@@ -464,7 +464,7 @@ static int insertkeys(Sdb *db, const char **args, int nargs, int mode) {
 				break;
 			case '=':
 				if (strchr (args[i], '=')) {
-					char *v, *kv = (char *) sdb_strdup (args[i]);
+					char *v, *kv = (char *)sdb_strdup (args[i]);
 					v = strchr (kv, '=');
 					if (v) {
 						*v++ = 0;
@@ -570,7 +570,7 @@ static int json_indent(void) {
 static int base64_encode(void) {
 	char *out;
 	size_t len = 0;
-	ut8 *in = (ut8 *) slurp (stdin, &len);
+	ut8 *in = (ut8 *)slurp (stdin, &len);
 	if (!in) {
 		return 0;
 	}
@@ -603,7 +603,7 @@ static int base64_decode(void) {
 
 static void dbdiff_cb(const SdbDiff *diff, void *user) {
 	char sbuf[512];
-	int r = sdb_diff_format (sbuf, sizeof(sbuf), diff);
+	int r = sdb_diff_format (sbuf, sizeof (sbuf), diff);
 	if (r < 0) {
 		return;
 	}
@@ -619,7 +619,7 @@ static void dbdiff_cb(const SdbDiff *diff, void *user) {
 			goto beach;
 		}
 	}
-	printf ("\x1b[%sm%s\x1b[0m\n", diff->add ? "32" : "31", buf);
+	printf ("\x1b[%sm%s\x1b[0m\n", diff->add? "32": "31", buf);
 beach:
 	sdb_gh_free (hbuf);
 }
@@ -723,7 +723,7 @@ static int gen_gperf(MainOptions *mo, const char *file, const char *name) {
 				return -1;
 			}
 			snprintf (buf, buf_size, "gperf -aclEDCIG --null-strings -H sdb_hash_c_%s"
-					" -N sdb_get_c_%s -t %s.gperf > %s.c\n", cname, cname, name, name);
+				" -N sdb_get_c_%s -t %s.gperf > %s.c\n", cname, cname, name, name);
 			sdb_gh_free (cname);
 			rc = sdb_system (buf);
 			if (rc == 0) {
@@ -803,7 +803,7 @@ static int main_argparse_flag(MainOptions *mo, char flag) {
 		}
 		break;
 	case 'D':
-		if (mo->argi + 1 >=  mo->argc) {
+		if (mo->argi + 1 >= mo->argc) {
 			return showusage (1);
 		}
 		mo->format = DIFF;
@@ -885,7 +885,7 @@ SDB_API int sdb_main(int argc, const char **argv) {
 	if (argc < 2) {
 		return showusage (1);
 	}
-	MainOptions _mo = {0};
+	MainOptions _mo = { 0 };
 	MainOptions *mo = &_mo;
 	int ret = main_argparse (mo, argc, argv);
 	if (ret >= 0) {
@@ -909,7 +909,7 @@ SDB_API int sdb_main(int argc, const char **argv) {
 				return showusage (1);
 			}
 			// Enable mirror mode if -r is used more than once
-			const bool mirror_mode = mo->options & (1<<16);
+			const bool mirror_mode = mo->options & (1 << 16);
 			return sdb_tool (mo->argv[mo->db0], mirror_mode)? 0: 1;
 		}
 		break;

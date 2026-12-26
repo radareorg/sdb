@@ -65,7 +65,6 @@ static int cmp_ns(const void *a, const void *b) {
 	return strcmp (nsa->name, cia->name);
 }
 
-
 // n = position we are currently looking at
 // p = position until we have already written everything
 // flush a block of text that doesn't have to be escaped
@@ -167,7 +166,7 @@ static bool text_save(Sdb *s, int fd, bool sort, SdbList *path) {
 		SdbList *l = sdb_foreach_list (s, true);
 		SdbKv *kv;
 		SdbListIter *it;
-		ls_foreach_cast (l, it, SdbKv*, kv) {
+		ls_foreach_cast (l, it, SdbKv *, kv) {
 			save_kv_cb (&fd, sdbkv_key (kv), sdbkv_value (kv));
 		}
 		ls_free (l);
@@ -184,7 +183,7 @@ static bool text_save(Sdb *s, int fd, bool sort, SdbList *path) {
 	}
 	SdbNs *ns;
 	SdbListIter *it;
-	ls_foreach_cast (l, it, SdbNs*, ns) {
+	ls_foreach_cast (l, it, SdbNs *, ns) {
 		if (write (fd, "\n", 1) != 1) {
 			ls_free (l);
 			return false;
@@ -237,7 +236,7 @@ typedef struct {
 	size_t line_begin;
 	size_t token_begin; // beginning of the currently processed token in the buffer
 	size_t shift; // amount to shift chars to the left (from unescaping)
-	SdbList/*<size_t>*/ *path;
+	SdbList /*<size_t>*/ * path;
 	LoadState state;
 	bool unescape; // whether the prev char was a backslash, i.e. the current one is escaped
 } LoadCtx;
@@ -250,34 +249,36 @@ static void load_process_line(LoadCtx *ctx) {
 	// finish up the line
 	ctx->buf[ctx->pos - ctx->shift] = '\0';
 	switch (ctx->state) {
-	case STATE_PATH: {
-		ls_push (ctx->path, (void *)ctx->token_begin);
-		SdbListIter *it;
-		void *token_off_tmp;
-		ctx->cur_db = ctx->root_db;
-		ls_foreach_cast (ctx->path, it, void*, token_off_tmp) {
-			size_t token_off = (size_t)token_off_tmp;
-			if (!ctx->buf[token_off]) {
-				continue;
+	case STATE_PATH:
+		{
+			ls_push (ctx->path, (void *)ctx->token_begin);
+			SdbListIter *it;
+			void *token_off_tmp;
+			ctx->cur_db = ctx->root_db;
+			ls_foreach_cast (ctx->path, it, void *, token_off_tmp) {
+				size_t token_off = (size_t)token_off_tmp;
+				if (!ctx->buf[token_off]) {
+					continue;
+				}
+				ctx->cur_db = sdb_ns (ctx->cur_db, ctx->buf + token_off, 1);
+				if (!ctx->cur_db) {
+					ctx->cur_db = ctx->root_db;
+					break;
+				}
 			}
-			ctx->cur_db = sdb_ns (ctx->cur_db, ctx->buf + token_off, 1);
-			if (!ctx->cur_db) {
-				ctx->cur_db = ctx->root_db;
-				break;
-			}
-		}
-		ls_destroy (ctx->path);
-		break;
-	}
-	case STATE_VALUE: {
-		const char *k = ctx->buf + ctx->line_begin;
-		const char *v = ctx->buf + ctx->token_begin;
-		if (!*k || !*v) {
+			ls_destroy (ctx->path);
 			break;
 		}
-		sdb_set (ctx->cur_db, k, v, 0);
-		break;
-	}
+	case STATE_VALUE:
+		{
+			const char *k = ctx->buf + ctx->line_begin;
+			const char *v = ctx->buf + ctx->token_begin;
+			if (!*k || !*v) {
+				break;
+			}
+			sdb_set (ctx->cur_db, k, v, 0);
+			break;
+		}
 	default:
 		break;
 	}
@@ -365,8 +366,8 @@ static bool load_process_final_line(LoadCtx *ctx) {
 	ctx->token_begin -= ctx->line_begin;
 	SdbListIter *it;
 	void *token_off_tmp;
-	ls_foreach_cast (ctx->path, it, void*, token_off_tmp) {
-		it->data = (void *)((size_t)token_off_tmp - ctx->line_begin);
+	ls_foreach_cast (ctx->path, it, void *, token_off_tmp) {
+		it->data = (void *) ((size_t)token_off_tmp - ctx->line_begin);
 	}
 	ctx->line_begin = 0;
 	load_process_line (ctx);
@@ -456,7 +457,7 @@ beach:
 }
 
 SDB_API bool sdb_text_check(Sdb *s, const char *file) {
-	char buf[64] = {0};
+	char buf[64] = { 0 };
 	int fd = open (file, O_RDONLY | O_BINARY);
 	if (fd < 0) {
 		return false;

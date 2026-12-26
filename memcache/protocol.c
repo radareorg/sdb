@@ -57,14 +57,25 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 	//printf ("----> mode=%d buf=(%s)\n", c->mode, buf);
 	if (c->mode == 1) {
 		b = buf;
-		b[c->len-1] = 0;
+		b[c->len - 1] = 0;
 		switch (c->cmdhash) {
-		case MCSDB_CMD_SET: mcsdb_set (ms, c->key, b, c->exptime, 0); break;
-		case MCSDB_CMD_APPEND: mcsdb_append (ms, c->key, c->exptime, b); break;
-		case MCSDB_CMD_ADD: stored = mcsdb_add (ms, c->key, c->exptime, b); break;
-		case MCSDB_CMD_PREPEND: mcsdb_prepend (ms, c->key, c->exptime, b); break;
-		case MCSDB_CMD_REPLACE: stored = mcsdb_replace (ms, c->key, c->exptime, b); break;
-		default: break;
+		case MCSDB_CMD_SET:
+			mcsdb_set (ms, c->key, b, c->exptime, 0);
+			break;
+		case MCSDB_CMD_APPEND:
+			mcsdb_append (ms, c->key, c->exptime, b);
+			break;
+		case MCSDB_CMD_ADD:
+			stored = mcsdb_add (ms, c->key, c->exptime, b);
+			break;
+		case MCSDB_CMD_PREPEND:
+			mcsdb_prepend (ms, c->key, c->exptime, b);
+			break;
+		case MCSDB_CMD_REPLACE:
+			stored = mcsdb_replace (ms, c->key, c->exptime, b);
+			break;
+		default:
+			break;
 		}
 		net_printf (fd, stored? "STORED\r\n": "NOT_STORED\r\n");
 		c->mode = 0;
@@ -76,9 +87,9 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 	if (p) {
 		*p = 0;
 		key = p + 1;
-		if ((p=strchr (key, ' ')))
+		if ((p = strchr (key, ' ')))
 			*p = 0;
-		strncpy (c->key, key, sizeof (c->key)-1); // XXX overflow
+		strncpy (c->key, key, sizeof (c->key) - 1); // XXX overflow
 		if (p) {
 			*p = ' ';
 			p++;
@@ -123,7 +134,7 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 		n = strtoull (p, &q, 10);
 		if (q) {
 			p--;
-			*p=0;
+			*p = 0;
 			if (cmdhash == MCSDB_CMD_INCR) {
 				p = mcsdb_incr (ms, key, n);
 			} else {
@@ -137,10 +148,10 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 		break;
 	case MCSDB_CMD_STATS:
 		net_printf (fd, "STAT pid %d\r\n", getpid ());
-		net_printf (fd, "STAT version "MCSDB_VERSION"\r\n");
-		net_printf (fd, "STAT pointer_size %u\r\n", (int)sizeof (void*)*8);
+		net_printf (fd, "STAT version " MCSDB_VERSION "\r\n");
+		net_printf (fd, "STAT pointer_size %u\r\n", (int)sizeof (void *) * 8);
 		net_printf (fd, "STAT time %llu\r\n", sdb_now ());
-		net_printf (fd, "STAT uptime %llu\r\n", sdb_now ()-ms->time);
+		net_printf (fd, "STAT uptime %llu\r\n", sdb_now () - ms->time);
 #ifndef __wasi__
 		getrusage (0, &ru);
 		net_printf (fd, "STAT rusage_user %u.%u\r\n",
@@ -148,7 +159,7 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 		net_printf (fd, "STAT rusage_system %u.%u\r\n",
 			(ut32)ru.ru_stime.tv_sec, (ut32)ru.ru_stime.tv_usec);
 #endif
-		net_printf (fd, "STAT curr_connections %u\r\n", ms->nfds-1);
+		net_printf (fd, "STAT curr_connections %u\r\n", ms->nfds - 1);
 		net_printf (fd, "STAT total_connections %u\r\n", ms->tfds);
 		net_printf (fd, "STAT cmd_get %llu\r\n", ms->gets);
 		net_printf (fd, "STAT cmd_set %llu\r\n", ms->sets);
@@ -169,7 +180,7 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 		p = strchr (key, ' ');
 		if (p) {
 			*p = 0;
-			if (!memcmp (p+1, "noreply", 7)) {
+			if (!memcmp (p + 1, "noreply", 7)) {
 				reply = 0;
 			} else {
 				reply = 1;
@@ -193,16 +204,16 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 	case MCSDB_CMD_APPEND:
 	case MCSDB_CMD_PREPEND:
 	case MCSDB_CMD_REPLACE:
-		if (!key || !p) {// || !((p=strchr (key, ' ')))) {
+		if (!key || !p) { // || !((p=strchr (key, ' ')))) {
 			net_printf (fd, "ERROR\r\n");
 			return 0;
 		}
 		ret = sscanf (p, "%d %llu %d", &flags, &c->exptime, &bytes);
 		if (ret != 3) {
-			net_printf (fd, "ERROR parsing (%s)\r\n", p+1);
+			net_printf (fd, "ERROR parsing (%s)\r\n", p + 1);
 			return 0;
 		}
-		if (bytes<1) {
+		if (bytes < 1) {
 			net_printf (fd, "CLIENT_ERROR invalid length\r\n");
 			net_printf (fd, "ERROR\r\n");
 			return 0;
@@ -214,7 +225,7 @@ int protocol_handle(McSdb *ms, McSdbClient *c, char *buf) {
 		c->mode = 1; // read N bytes
 		//c->next = 0;
 		c->idx = c->next;
-		c->len = bytes+1;
+		c->len = bytes + 1;
 		c->cmdhash = cmdhash;
 		// continue on mode 1
 		return 1;

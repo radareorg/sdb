@@ -37,7 +37,7 @@ SDB_API bool sdb_lock(const char *s) {
 		return false;
 	}
 	SdbLock *l = (SdbLock *)sdb_gh_calloc (1, sizeof (SdbLock));
-	if (!l || !(l->path = sdb_strdup (s))) {
+	if (!l || ! (l->path = sdb_strdup (s))) {
 		sdb_gh_free (l);
 		CloseHandle (h);
 		return false;
@@ -114,18 +114,18 @@ static bool lock_busy(const char *s) {
 SDB_API bool sdb_lock_wait(const char *s) {
 	// TODO use flock() here
 	// wait forever here?
- 	while (!sdb_lock (s)) {
+	while (!sdb_lock (s)) {
 		if (!lock_busy (s)) {
 			return false;
 		}
 		// TODO: if waiting too much return 0
 #if __SDB_WINDOWS__
-	 	Sleep (500); // hack
+		Sleep (500); // hack
 #else
 		// TODO use lockf() here .. flock is not much useful (fd, LOCK_EX);
-	 	sleep (1); // hack
+		sleep (1); // hack
 #endif
- 	}
+	}
 	return true;
 }
 
@@ -134,7 +134,7 @@ SDB_IPI bool sdb_lock_db(Sdb *s, int mode) {
 	if (!mode || !sdb_lock_file (s->dir, buf, sizeof (buf))) {
 		return false;
 	}
-	if (!((mode == 2)? sdb_lock_wait (buf): sdb_lock (buf))) {
+	if (! ((mode == 2)? sdb_lock_wait (buf): sdb_lock (buf))) {
 		return false;
 	}
 	s->lock = mode;

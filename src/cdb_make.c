@@ -5,7 +5,7 @@
 #include "sdb/cdb_make.h"
 #include "buffer.inc.c"
 
-#define ALIGNMENT sizeof (void*)
+#define ALIGNMENT sizeof (void *)
 #define USE_GHA 1
 
 static void *cdb_alloc(ut32 n) {
@@ -14,7 +14,7 @@ static void *cdb_alloc(ut32 n) {
 #else
 #if __APPLE__ && !__POWERPC__
 	void *ret = NULL;
-	return (char *)(posix_memalign (&ret, ALIGNMENT, n)? NULL: ret);
+	return (char *) (posix_memalign (&ret, ALIGNMENT, n)? NULL: ret);
 #elif __SDB_WINDOWS__ && !__CYGWIN__
 	return (char *)_aligned_malloc (n, ALIGNMENT);
 #else
@@ -64,7 +64,7 @@ int cdb_make_addend(struct cdb_make *c, ut32 keylen, ut32 datalen, ut32 h) {
 	ut32 u;
 	struct cdb_hplist *head = c->head;
 	if (!head || (head->num >= CDB_HPLIST)) {
-		head = (struct cdb_hplist *) cdb_alloc (sizeof (struct cdb_hplist));
+		head = (struct cdb_hplist *)cdb_alloc (sizeof (struct cdb_hplist));
 		if (!head) {
 			return 0;
 		}
@@ -76,7 +76,7 @@ int cdb_make_addend(struct cdb_make *c, ut32 keylen, ut32 datalen, ut32 h) {
 	head->hp[head->num].p = c->pos;
 	head->num++;
 	c->numentries++;
-	c->count[255 & h] ++;
+	c->count[255 & h]++;
 	u = c->count[255 & h] * 2;
 	if (u > c->memsize) {
 		c->memsize = u;
@@ -92,9 +92,9 @@ static int pack_kvlen(ut8 *buf, ut32 klen, ut32 vlen) {
 		return 0;
 	}
 	buf[0] = (ut8)klen;
-	buf[1] = (ut8)((vlen      ) & 0xff);
-	buf[2] = (ut8)((vlen >> 8 ) & 0xff);
-	buf[3] = (ut8)((vlen >> 16) & 0xff);
+	buf[1] = (ut8) ((vlen) & 0xff);
+	buf[2] = (ut8) ((vlen >> 8) & 0xff);
+	buf[3] = (ut8) ((vlen >> 16) & 0xff);
 	return 1;
 }
 
@@ -149,7 +149,7 @@ int cdb_make_finish(struct cdb_make *c) {
 		goto fail;
 	}
 	// Allocate memory with proper alignment
-	c->split = (struct cdb_hp *) cdb_alloc (memsize * sizeof (struct cdb_hp));
+	c->split = (struct cdb_hp *)cdb_alloc (memsize * sizeof (struct cdb_hp));
 	if (!c->split) {
 		goto fail;
 	}
@@ -157,12 +157,12 @@ int cdb_make_finish(struct cdb_make *c) {
 	// by first casting to char* for byte-wise arithmetic, then back to struct cdb_hp*
 	c->hash = c->split + c->numentries;
 
-	for (u = i = 0; i<256; i++) {
+	for (u = i = 0; i < 256; i++) {
 		u += c->count[i]; /* bounded by numentries, so no overflow */
 		c->start[i] = u;
 	}
 
-	for (x = c->head; x; x=x->next) {
+	for (x = c->head; x; x = x->next) {
 		i = x->num;
 		while (i--) {
 			c->split[--c->start[255 & x->hp[i].h]] = x->hp[i];
@@ -173,7 +173,7 @@ int cdb_make_finish(struct cdb_make *c) {
 		count = c->count[i];
 		len = count << 1;
 		ut32_pack (c->final + 4 * i, c->pos);
-		for (u = 0; u<len; u++) {
+		for (u = 0; u < len; u++) {
 			c->hash[u].h = c->hash[u].p = 0;
 		}
 		hp = c->split + c->start[i];

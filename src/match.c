@@ -10,16 +10,16 @@ static inline int haveSuffix(const char *glob, int glob_len, const char *sfx) {
 
 static inline int havePrefix(const char *glob, int glob_len, const char *pfx) {
 	const int pfx_len = strlen (pfx);
-	return (pfx_len<glob_len && !strncmp (glob, pfx, pfx_len));
+	return (pfx_len < glob_len && !strncmp (glob, pfx, pfx_len));
 }
 
 enum MatchFlag {
 	SDB_LIKE_NONE = 0,
 	SDB_LIKE_ICASE = 1, // ?i
 	SDB_LIKE_START = 2, // ^
-	SDB_LIKE_END = 4,   // $
+	SDB_LIKE_END = 4, // $
 	SDB_LIKE_BASE64 = 8, // %
-	SDB_LIKE_GLOB = 16  // *
+	SDB_LIKE_GLOB = 16 // *
 };
 
 static inline int chareq(char a, char b, int icase) {
@@ -120,7 +120,7 @@ static inline bool compareString(const char *a, const char *b, int blen, int fla
 		return 0;
 	}
 	if (flags & SDB_LIKE_BASE64) {
-		aa = (char*)sdb_decode (a, &alen);
+		aa = (char *)sdb_decode (a, &alen);
 		if (!aa) {
 			return 0;
 		}
@@ -146,7 +146,7 @@ static inline bool compareString(const char *a, const char *b, int blen, int fla
 	return ret;
 }
 
-SDB_API bool sdb_match (const char *str, const char *glob) {
+SDB_API bool sdb_match(const char *str, const char *glob) {
 	int glob_len, flags = SDB_LIKE_NONE;
 	if (!str || !glob) {
 		return false;

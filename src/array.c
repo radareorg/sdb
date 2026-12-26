@@ -11,11 +11,11 @@
 static const char *Aindexof(const char *str, int idx) {
 	int len = 0;
 	const char *n, *p = str;
-	for (len = 0; ; len++) {
+	for (len = 0;; len++) {
 		if (len == idx) {
 			return p;
 		}
-		if (!(n = strchr (p, SDB_RS))) {
+		if (! (n = strchr (p, SDB_RS))) {
 			break;
 		}
 		p = n + 1;
@@ -37,20 +37,20 @@ static int astrcmp(const char *a, const char *b) {
 			return 1;
 		}
 		if (va != vb) {
-			return (va > vb) ? 1 : -1;
+			return (va > vb)? 1: -1;
 		}
 		va = *(++a);
 		vb = *(++b);
 	}
 }
 
-static inline int cstring_cmp(const void *a, const void *b) { 
+static inline int cstring_cmp(const void *a, const void *b) {
 	const char **va = (const char **)a;
 	const char **vb = (const char **)b;
 	return astrcmp (*va, *vb);
 }
 
-static inline int int_cmp(const void *a, const void *b) { 
+static inline int int_cmp(const void *a, const void *b) {
 	const ut64 va = *(const ut64 *)a;
 	const ut64 vb = *(const ut64 *)b;
 	if (va > vb) {
@@ -60,7 +60,7 @@ static inline int int_cmp(const void *a, const void *b) {
 		return -1;
 	}
 	return 0;
-} 
+}
 
 SDB_API ut64 sdb_array_get_num(Sdb *s, const char *key, int idx, ut32 *cas) {
 	int i;
@@ -245,7 +245,7 @@ SDB_API bool sdb_array_add_sorted(Sdb *s, const char *key, const char *val, ut32
 		/* empty */
 	}
 	if (i > 1) {
-		qsort (vals, i, sizeof (ut64*), cstring_cmp);
+		qsort (vals, i, sizeof (ut64 *), cstring_cmp);
 	}
 	nstr_p = nstr = (char *)sdb_gh_malloc (lstr + lval + 10);
 	if (!nstr) {
@@ -308,7 +308,7 @@ SDB_API bool sdb_array_unset(Sdb *s, const char *key, int idx, ut32 cas) {
 }
 
 SDB_API bool sdb_array_append(Sdb *s, const char *key, const char *val,
-			       ut32 cas) {
+	ut32 cas) {
 #if SLOW
 	return sdb_array_set (s, key, -1, val, cas);
 #else
@@ -327,8 +327,8 @@ SDB_API bool sdb_array_append(Sdb *s, const char *key, const char *val,
 		}
 		memcpy (newval, str, str_len);
 		newval[str_len] = SDB_RS;
-		memcpy (newval+str_len+1, val, val_len);
-		newval[str_len+val_len+1] = 0;
+		memcpy (newval + str_len + 1, val, val_len);
+		newval[str_len + val_len + 1] = 0;
 		sdb_set_owned (s, key, newval, cas);
 	} else {
 		sdb_set (s, key, val, cas);
@@ -342,7 +342,7 @@ SDB_API bool sdb_array_append_num(Sdb *s, const char *key, ut64 val, ut32 cas) {
 }
 
 SDB_API bool sdb_array_set(Sdb *s, const char *key, int idx, const char *val,
-			   ut32 cas) {
+	ut32 cas) {
 	int lstr, lval, len;
 	const char *usr, *str = sdb_const_get_len (s, key, &lstr, 0);
 	char *ptr;
@@ -357,13 +357,13 @@ SDB_API bool sdb_array_set(Sdb *s, const char *key, int idx, const char *val,
 	}
 	lval = strlen (val);
 	if (idx > len) {
-		int ret, i, ilen = idx-len;
+		int ret, i, ilen = idx - len;
 		char *newkey = (char *)sdb_gh_malloc (ilen + lval + 1);
 		if (!newkey) {
 			return 0;
 		}
 		for (i = 0; i < ilen; i++) {
-			newkey [i] = SDB_RS;
+			newkey[i] = SDB_RS;
 		}
 		memcpy (newkey + i, val, lval + 1);
 		ret = sdb_array_insert (s, key, -1, newkey, cas);
@@ -371,7 +371,7 @@ SDB_API bool sdb_array_set(Sdb *s, const char *key, int idx, const char *val,
 		return ret;
 	}
 	//lstr = strlen (str);
-	ptr = (char*)Aindexof (str, idx);
+	ptr = (char *)Aindexof (str, idx);
 	if (ptr) {
 		int diff = ptr - str;
 		char *nstr = (char *)sdb_gh_malloc (lstr + lval + 2);
@@ -401,7 +401,7 @@ SDB_API bool sdb_array_remove_num(Sdb *s, const char *key, ut64 val, ut32 cas) {
 	int idx = 0;
 	ut64 num;
 	if (str) {
-		for (p = str; ; idx++) {
+		for (p = str;; idx++) {
 			num = sdb_atoi (p);
 			if (num == val) {
 				return sdb_array_delete (s, key, idx, cas);
@@ -418,11 +418,11 @@ SDB_API bool sdb_array_remove_num(Sdb *s, const char *key, ut64 val, ut32 cas) {
 
 /* get array index of given value */
 SDB_API int sdb_array_indexof(Sdb *s, const char *key, const char *val,
-			       ut32 cas) {
+	ut32 cas) {
 	const char *str = sdb_const_get (s, key, 0);
 	const char *n, *p = str;
 	int i;
-	for (i = 0; ; i++) {
+	for (i = 0;; i++) {
 		if (!p) {
 			break;
 		}
@@ -442,7 +442,7 @@ SDB_API bool sdb_array_remove(Sdb *s, const char *key, const char *val, ut32 cas
 	const char *n, *p = str;
 	int idx;
 	if (p) {
-		for (idx = 0; ; idx++) {
+		for (idx = 0;; idx++) {
 			if (!astrcmp (p, val)) {
 				return sdb_array_delete (s, key, idx, cas);
 			}
@@ -469,7 +469,7 @@ SDB_API bool sdb_array_delete(Sdb *s, const char *key, int idx, ut32 cas) {
 		if (idx) idx--;
 	}
 	for (i = 0; i < idx; i++) {
-		if ( (n = strchr (p, SDB_RS)) ) {
+		if ((n = strchr (p, SDB_RS))) {
 			p = n + 1;
 		} else {
 			sdb_gh_free (str);
@@ -506,7 +506,7 @@ SDB_API bool sdb_array_contains(Sdb *s, const char *key, const char *val, ut32 *
 		size_t vlen = strlen (val);
 		while (1) {
 			next = strchr (ptr, SDB_RS);
-			size_t len = next ? (size_t)(next - ptr) : strlen (ptr);
+			size_t len = next? (size_t) (next - ptr): strlen (ptr);
 			if (len == vlen && !memcmp (ptr, val, len)) {
 				return true;
 			}
@@ -548,7 +548,7 @@ SDB_API bool sdb_array_prepend_num(Sdb *s, const char *key, ut64 num, ut32 cas) 
 	return sdb_array_push (s, key, n, cas);
 }
 
-SDB_API bool sdb_array_prepend (Sdb *s, const char *key, const char *val, ut32 cas) {
+SDB_API bool sdb_array_prepend(Sdb *s, const char *key, const char *val, ut32 cas) {
 	if (!s || !key || !val) {
 		return false;
 	}
@@ -603,7 +603,7 @@ SDB_API char *sdb_array_pop(Sdb *s, const char *key, ut32 *cas) {
 }
 
 SDB_API char *sdb_array_pop_head(Sdb *s, const char *key, ut32 *cas) {
-	// remove last element in 
+	// remove last element in
 	ut32 kas;
 	char *end, *str = sdb_get (s, key, &kas);
 	if (!str || !*str) {
@@ -659,7 +659,7 @@ SDB_API void sdb_array_sort(Sdb *s, const char *key, ut32 cas) {
 	for (i = 0; strs[i]; i++) {
 		//nothing to see here
 	}
-	qsort (strs, i, sizeof (char*), cstring_cmp);
+	qsort (strs, i, sizeof (char *), cstring_cmp);
 	nstr = str;
 	for (i = 0; strs[i]; i++) {
 		j = strlen (strs[i]);

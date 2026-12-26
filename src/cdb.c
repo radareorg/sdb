@@ -15,7 +15,7 @@ bool cdb_getkvlen(struct cdb *c, ut32 *klen, ut32 *vlen, ut32 pos) {
 		return false;
 	}
 	*klen = (ut32)buf[0];
-	*vlen = (ut32)(buf[1] | ((ut32)buf[2] << 8) | ((ut32)buf[3] << 16));
+	*vlen = (ut32) (buf[1] | ((ut32)buf[2] << 8) | ((ut32)buf[3] << 16));
 	if (*vlen > CDB_MAX_VALUE) {
 		*vlen = CDB_MAX_VALUE; // untaint value for coverity
 		return false;
@@ -134,7 +134,7 @@ int cdb_findnext(struct cdb *c, ut32 u, const char *key, ut32 len) {
 	}
 	c->hslots = 0;
 	if (!c->loop) {
-		const int bufsz = ((u + 1) & 0xFF) ? sizeof (buf) : sizeof (buf) / 2;
+		const int bufsz = ((u + 1) & 0xFF)? sizeof (buf): sizeof (buf) / 2;
 		if (!cdb_read (c, buf, bufsz, (u << 2) & 1023)) {
 			return -1;
 		}

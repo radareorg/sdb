@@ -17,8 +17,8 @@ bool test_sdb_foreach_delete(void) {
 	sdb_set (db, "low", "bar", 0);
 	sdb_foreach (db, foreach_delete_cb, db);
 
-	mu_assert ("Item not deleted", !(int)(size_t)sdb_const_get (db, "foo", NULL));
-	mu_assert ("Item not deleted", (int)(size_t)sdb_const_get (db, "bar", NULL));
+	mu_assert ("Item not deleted", ! (int) (size_t)sdb_const_get (db, "foo", NULL));
+	mu_assert ("Item not deleted", (int) (size_t)sdb_const_get (db, "bar", NULL));
 
 	sdb_free (db);
 	mu_end;
@@ -38,8 +38,8 @@ bool test_sdb_list_delete(void) {
 	}
 	SdbList *list2 = sdb_foreach_list (db, true);
 	mu_assert ("List is empty", !ls_length (list2));
-	ls_free(list);
-	ls_free(list2);
+	ls_free (list);
+	ls_free (list2);
 	sdb_free (db);
 	mu_end;
 }
@@ -60,9 +60,9 @@ static bool test_sdb_list_big(void) {
 	ut64 now = sdb_now ();
 	SdbList *list = sdb_foreach_list (db, true);
 	ut64 then = sdb_now ();
-	printf ("(TIME DIFF = %d) ", (int)(then - now));
+	printf ("(TIME DIFF = %d) ", (int) (then - now));
 	// TODO: verify if its sorted
-	ls_free(list);
+	ls_free (list);
 	sdb_free (db);
 	mu_end;
 }
@@ -78,7 +78,7 @@ bool test_sdb_delete_none(void) {
 	sdb_unset (db, "pinuts", 0);
 	SdbList *list = sdb_foreach_list (db, false);
 	mu_assert_eq (ls_length (list), 2, "Unmatched rows");
-	ls_free(list);
+	ls_free (list);
 	sdb_free (db);
 	mu_end;
 }
@@ -99,7 +99,7 @@ bool test_sdb_delete_alot(void) {
 	}
 	SdbList *list = sdb_foreach_list (db, false);
 	mu_assert_eq (ls_length (list), 0, "Unmatched rows");
-	ls_free(list);
+	ls_free (list);
 	sdb_free (db);
 
 	mu_end;
@@ -138,7 +138,7 @@ bool test_sdb_milset(void) {
 	const int MAX = 19999999;
 	Sdb *s = sdb_new0 ();
 	sdb_set (s, "foo", "bar", 0);
-	for (i = 0; i < MAX ; i++) {
+	for (i = 0; i < MAX; i++) {
 		if (!sdb_set (s, "foo", "bar", 0)) {
 			mu_assert ("milset: sdb_set failed", 0);
 			break;
@@ -155,7 +155,7 @@ static bool test_sdb_milset_random(void) {
 	char buffer[256];
 	Sdb *s = sdb_new0 ();
 	sdb_set (s, "foo", "bar", 0);
-	for (i = 0; i < MAX ; i++) {
+	for (i = 0; i < MAX; i++) {
 		(void)snprintf (buffer, sizeof (buffer), "bar%d", i);
 		if (!sdb_set (s, "foo", buffer, 0)) {
 			solved = false;
@@ -183,7 +183,7 @@ bool test_sdb_namespace(void) {
 		sdb_ns_sync (s);
 		// sdb_sync (n);
 		/* FIXED BUG2 crash in free */
-	 	sdb_free (s);
+		sdb_free (s);
 
 		int fd = open (dbname, O_RDONLY);
 		if (fd != -1) {
@@ -373,12 +373,12 @@ static Sdb *text_ref_simple_db() {
 
 static Sdb *text_ref_db() {
 	Sdb *db = sdb_new0 ();
-	sdb_set (db, PERTURBATOR"key"PERTURBATOR, PERTURBATOR"value"PERTURBATOR, 0);
+	sdb_set (db, PERTURBATOR "key" PERTURBATOR, PERTURBATOR "value" PERTURBATOR, 0);
 	sdb_set (db, "aaa", "stuff", 0);
 	sdb_set (db, "bbb", "other stuff", 0);
 
-	Sdb *sub = sdb_ns (db, "sub"PERTURBATOR"namespace", true);
-	sdb_set (sub, "key"PERTURBATOR"in sub", "value"PERTURBATOR"in sub", 0);
+	Sdb *sub = sdb_ns (db, "sub" PERTURBATOR "namespace", true);
+	sdb_set (sub, "key" PERTURBATOR "in sub", "value" PERTURBATOR "in sub", 0);
 	sdb_set (sub, "/more stuff\n", "\nin\nsub\n", 0);
 
 	Sdb *subsub = sdb_ns (sub, "subsub", true);
@@ -416,7 +416,7 @@ static Sdb *text_ref_path_last_line_db() {
 	return db;
 }
 
-static int tmpfile_new (const char *filename, const char *buf, size_t sz) {
+static int tmpfile_new(const char *filename, const char *buf, size_t sz) {
 	int fd = open (filename, O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0644);
 	if (fd < 0) {
 		return -1;

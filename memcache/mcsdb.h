@@ -40,10 +40,10 @@ typedef struct {
 	ut64 bread;
 	ut64 bwrite;
 	/* network */
-	struct pollfd fds[MCSDB_MAX_CLIENTS+1];
+	struct pollfd fds[MCSDB_MAX_CLIENTS + 1];
 	int nfds;
 	int tfds; // total number of clients
-	McSdbClient *msc[MCSDB_MAX_CLIENTS+1];
+	McSdbClient *msc[MCSDB_MAX_CLIENTS + 1];
 } McSdb;
 
 #define NETBUFSZ 1024
@@ -87,7 +87,7 @@ int mcsdb_client_add(McSdbClient *ms, const char *key, const char *body, ut64 ex
 int mcsdb_client_append(McSdbClient *ms, const char *key, const char *body, ut64 exptime);
 int mcsdb_client_prepend(McSdbClient *ms, const char *key, const char *body, ut64 exptime);
 int mcsdb_client_replace(McSdbClient *ms, const char *key, const char *body, ut64 exptime);
-char *mcsdb_client_get (McSdbClient *ms, const char *key, ut64 *exptime);
+char *mcsdb_client_get(McSdbClient *ms, const char *key, ut64 *exptime);
 int mcsdb_client_remove(McSdbClient *ms, const char *key, ut64 exptime);
 
 #endif

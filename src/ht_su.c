@@ -11,7 +11,7 @@ static inline void string_dtor(void *val);
 static inline size_t string_hash(const void *val);
 static inline bool string_eq(const void *a, const void *b);
 
-CWISS_DECLARE_FLAT_HASHMAP(HtSU_, char*, ut64, string_copy, string_dtor, string_hash, string_eq);
+CWISS_DECLARE_FLAT_HASHMAP (HtSU_, char *, ut64, string_copy, string_dtor, string_hash, string_eq);
 
 struct HtSU_t {
 	HtSU_ inner;
@@ -25,7 +25,7 @@ static inline void string_copy(void *dst_, const void *src_) {
 }
 
 static inline void string_dtor(void *val) {
-	char *str = *(char**)val;
+	char *str = *(char **)val;
 	sdb_gh_free (str);
 }
 
@@ -37,8 +37,8 @@ static inline size_t string_hash(const void *val) {
 }
 
 static inline bool string_eq(const void *a, const void *b) {
-	const char *ap = *(const char* const *)a;
-	const char *bp = *(const char* const *)b;
+	const char *ap = *(const char *const *)a;
+	const char *bp = *(const char *const *)b;
 	return strcmp (ap, bp) == 0;
 }
 

@@ -3,7 +3,7 @@
 #include <fcntl.h>
 #include "sdb_private.h"
 
-SDB_API bool sdb_disk_create(Sdb* s) {
+SDB_API bool sdb_disk_create(Sdb *s) {
 	int nlen;
 	char *str;
 	const char *dir;
@@ -13,7 +13,7 @@ SDB_API bool sdb_disk_create(Sdb* s) {
 	if (!s->dir && s->name) {
 		s->dir = sdb_strdup (s->name);
 	}
-	dir = s->dir ? s->dir : "./";
+	dir = s->dir? s->dir: "./";
 	R_FREE (s->ndump);
 	nlen = strlen (dir);
 	str = (char *)sdb_gh_malloc (nlen + 5);
@@ -37,7 +37,7 @@ SDB_API bool sdb_disk_create(Sdb* s) {
 	return true;
 }
 
-SDB_API bool sdb_disk_insert(Sdb* s, const char *key, const char *val) {
+SDB_API bool sdb_disk_insert(Sdb *s, const char *key, const char *val) {
 	if (!s || !key || !val) {
 		return false;
 	}
@@ -69,7 +69,7 @@ SDB_IPI void sdb_disk_abort(Sdb *s) {
 	}
 }
 
-SDB_API bool sdb_disk_finish(Sdb* s) {
+SDB_API bool sdb_disk_finish(Sdb *s) {
 	if (!s) {
 		return false;
 	}

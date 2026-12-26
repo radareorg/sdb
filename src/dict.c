@@ -151,12 +151,12 @@ SDB_API dictkv *dict_getr(dict *m, dicti k) {
 
 SDB_API dicti dict_get(dict *m, dicti k) {
 	dictkv *kv = dict_getr (m, k);
-	return kv ? kv->v : 0;
+	return kv? kv->v: 0;
 }
 
 SDB_API void *dict_getu(dict *m, dicti k) {
 	dictkv *kv = dict_getr (m, k);
-	return kv ? kv->u : NULL;
+	return kv? kv->u: NULL;
 }
 
 // set the value only if the key does not exist yet, like sdb_add
@@ -178,7 +178,7 @@ SDB_API bool dict_del(dict *m, dicti k) {
 				if (m->f) {
 					m->f (kv->u);
 				}
-				dictkv *n = (dictkv *)(kv + 1);
+				dictkv *n = (dictkv *) (kv + 1);
 				while (n->k != 0) {
 					*kv++ = *n++;
 				}

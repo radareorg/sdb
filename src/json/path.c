@@ -14,12 +14,12 @@ SDB_IPI void json_path_first(Rangstr *s) {
 	}
 	p = (char *)strchr (s->p, '.');
 	s->f = 0;
-	s->t = p? (size_t)(p - s->p): strlen (s->p);
+	s->t = p? (size_t) (p - s->p): strlen (s->p);
 }
 
 SDB_IPI int json_path_next(Rangstr *s) {
 	int stop = '.';
-	if (!s||!s->p||!s->p[s->t]) {
+	if (!s || !s->p || !s->p[s->t]) {
 		return 0;
 	}
 	if (!s->next) {
@@ -72,14 +72,14 @@ int json_foreach(const char *s, JSONCallback cb UNUSED) {
 	res = sdb_gh_malloc (len);
 	ret = sdb_js0n ((const unsigned char *)s, len, res);
 	if (!ret) return 0;
-	if (*s=='[') {
-		for (i=0; res[i]; i+=2) {
-			printf ("%d %.*s\n", i, res[i+1], s+res[i]);
+	if (*s == '[') {
+		for (i = 0; res[i]; i += 2) {
+			printf ("%d %.*s\n", i, res[i + 1], s + res[i]);
 		}
 	} else {
-		for (i=0; res[i]; i+=4) {
-			printf ("%.*s = ", res[i+1], s+res[i]);
-			printf ("%.*s\n", res[i+3], s+res[i+2]);
+		for (i = 0; res[i]; i += 4) {
+			printf ("%.*s = ", res[i + 1], s + res[i]);
+			printf ("%.*s\n", res[i + 3], s + res[i + 2]);
 		}
 	}
 	return 1;
@@ -87,23 +87,23 @@ int json_foreach(const char *s, JSONCallback cb UNUSED) {
 #endif
 
 #if 0 // UNUSED
-SDB_IPI int json_walk (const char *s) {
+SDB_IPI int json_walk(const char *s) {
 	RangstrType *res;
 	int i, ret, len = strlen (s);
-	res = sdb_gh_malloc (len+1);
+	res = sdb_gh_malloc (len + 1);
 	ret = sdb_js0n ((const unsigned char *)s, len, res);
 	if (!ret) {
 		sdb_gh_free (res);
 		return 0;
 	}
-	if (*s=='[' || *s=='{') {
-		for (i=0; res[i]; i+=2) {
-			printf ("%d %.*s\n", i, res[i+1], s+res[i]);
+	if (*s == '[' || *s == '{') {
+		for (i = 0; res[i]; i += 2) {
+			printf ("%d %.*s\n", i, res[i + 1], s + res[i]);
 		}
 	} else {
-		for (i=0; res[i]; i+=4) {
-			printf ("%.*s = ", res[i+1], s+res[i]);
-			printf ("%.*s\n", res[i+3], s+res[i+2]);
+		for (i = 0; res[i]; i += 4) {
+			printf ("%.*s = ", res[i + 1], s + res[i]);
+			printf ("%.*s\n", res[i + 3], s + res[i + 2]);
 		}
 	}
 	sdb_gh_free (res);
@@ -111,9 +111,9 @@ SDB_IPI int json_walk (const char *s) {
 }
 #endif
 
-SDB_IPI Rangstr json_find (const char *s, Rangstr *rs) {
+SDB_IPI Rangstr json_find(const char *s, Rangstr *rs) {
 #define RESFIXSZ 1024
-	RangstrType resfix[RESFIXSZ] = {0};
+	RangstrType resfix[RESFIXSZ] = { 0 };
 	RangstrType *res = resfix;
 	int i, j, n, len, ret;
 	Rangstr rsn;
@@ -157,7 +157,7 @@ SDB_IPI Rangstr json_find (const char *s, Rangstr *rs) {
 		for (i = 0; res[i]; i += 4) {
 			rsn = rangstr_news (s, res, i);
 			if (!rangstr_cmp (rs, &rsn)) {
-				rsn = rangstr_news (s, res, i+2);
+				rsn = rangstr_news (s, res, i + 2);
 				PFREE (res);
 				return rsn;
 			}
@@ -168,7 +168,7 @@ beach:
 	return rangstr_null ();
 }
 
-SDB_IPI Rangstr json_get (const char *js, const char *p) {
+SDB_IPI Rangstr json_get(const char *js, const char *p) {
 	int x, n = 0;
 	size_t rst;
 	Rangstr rj2, rj = rangstr_new (js);
@@ -182,34 +182,35 @@ SDB_IPI Rangstr json_get (const char *js, const char *p) {
 		if (x != -1)
 			rs.t = x;
 #if 0
-printf ("x = %d f = %d t = %d\n", x, rs.f, rs.t);
-fprintf (stderr, "source (%s)\n", rangstr_dup (&rs));
-fprintf (stderr, "onjson (%s)\n", rangstr_dup (&rj));
+		printf ("x = %d f = %d t = %d\n", x, rs.f, rs.t);
+		fprintf (stderr, "source (%s)\n", rangstr_dup (&rs));
+		fprintf (stderr, "onjson (%s)\n", rangstr_dup (&rj));
 #endif
-		if (rst == rs.t && n && rj.p)  // last key
+		if (rst == rs.t && n && rj.p) // last key
 			break;
 		if (!rj.p) break;
 		do {
 			rj2 = json_find (rangstr_str (&rj), &rs);
-//fprintf (stderr, "++ (%s)(%d vs %d)\n", rangstr_dup (&rs), x, rs.t);
-//if (rj.p[rj.f]=='[') { break; }
-//fprintf (stderr, "ee %c\n", rj.p[rj.f]);
+			//fprintf (stderr, "++ (%s)(%d vs %d)\n", rangstr_dup (&rs), x, rs.t);
+			//if (rj.p[rj.f]=='[') { break; }
+			//fprintf (stderr, "ee %c\n", rj.p[rj.f]);
 			if (!rj2.p) {
 				if (!rj.p[rj.t]) return rj2;
 				break;
 			}
 			rj = rj2;
 #if 0
-fprintf (stderr, "--  (%s)\n", rangstr_dup (&rj));
+			fprintf (stderr, "--  (%s)\n", rangstr_dup (&rj));
 #endif
 		} while (json_path_next (&rs));
-//if (!rj.p) return rj;
+		//if (!rj.p) return rj;
 #if 0
-printf ("x = %d\n", x); printf ("rsf = %d\n", rs.f);
-fprintf (stderr, "xxx (%s)\n", rangstr_dup (&rj));
-return rj;
+		printf ("x = %d\n", x);
+		printf ("rsf = %d\n", rs.f);
+		fprintf (stderr, "xxx (%s)\n", rangstr_dup (&rj));
+		return rj;
 #endif
-		if ((rst == rs.t && n && rj.p))  // last key
+		if ((rst == rs.t && n && rj.p)) // last key
 			break;
 		rs.t = rst;
 		rs.f = x;

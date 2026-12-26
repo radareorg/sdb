@@ -38,7 +38,7 @@ typedef struct {
 } ForeachListUser;
 
 static bool foreach_list_cb(void *user, const char *k, const char *v) {
-	ForeachListUser *rlu = (ForeachListUser*)user;
+	ForeachListUser *rlu = (ForeachListUser *)user;
 	char *line = NULL;
 	char *root = NULL;
 	int rlen, klen, vlen;
@@ -96,7 +96,7 @@ static void walk_namespace(StrBuf *sb, char *root, size_t left, char *p, SdbNs *
 	sdb_foreach (ns->sdb, foreach_list_cb, &user);
 
 	/*Pick "sub"-ns*/
-	ls_foreach_cast (ns->sdb->ns, it, SdbNs*, n) {
+	ls_foreach_cast (ns->sdb->ns, it, SdbNs *, n) {
 		len = strlen (n->name);
 		if (len + 2 > left) {
 			// '/' + name + terminator does not fit, skip this subtree
@@ -110,19 +110,19 @@ static void walk_namespace(StrBuf *sb, char *root, size_t left, char *p, SdbNs *
 
 typedef enum {
 	Q_NEXT = 0, // continue with the next ;-separated segment
-	Q_STOP,     // stop processing and return the collected output
-	Q_ERR,      // stop processing and return NULL
+	Q_STOP, // stop processing and return the collected output
+	Q_ERR, // stop processing and return NULL
 } QStatus;
 
 typedef struct {
-	Sdb *s;          // namespace the segment operates on
+	Sdb *s; // namespace the segment operates on
 	StrBuf *out;
-	bool encode;     // '%' prefix: encode values on write, decode on read
-	char *cmd;       // key expression, mutated in place
-	const char *p;   // array key: the text after the ']' (cmd when no brackets)
+	bool encode; // '%' prefix: encode values on write, decode on read
+	char *cmd; // key expression, mutated in place
+	const char *p; // array key: the text after the ']' (cmd when no brackets)
 	const char *val; // value after the '=' or NULL
-	char *eq;        // byte where the '=' was cut, doubles as has-value flag
-	char *json;      // ':' json path split point or NULL
+	char *eq; // byte where the '=' was cut, doubles as has-value flag
+	char *json; // ':' json path split point or NULL
 } Query;
 
 static void q_puts(Query *q, const char *s) {
@@ -137,7 +137,7 @@ static bool q_dump(Query *q) {
 	SdbNs *ns;
 	if (!strcmp (q->cmd, "***")) {
 		char root[1024];
-		ls_foreach_cast (q->s->ns, it, SdbNs*, ns) {
+		ls_foreach_cast (q->s->ns, it, SdbNs *, ns) {
 			size_t name_len = strlen (ns->name);
 			if (name_len < sizeof (root)) {
 				memcpy (root, ns->name, name_len + 1);
@@ -148,7 +148,7 @@ static bool q_dump(Query *q) {
 		return true;
 	}
 	if (!strcmp (q->cmd, "**")) {
-		ls_foreach_cast (q->s->ns, it, SdbNs*, ns) {
+		ls_foreach_cast (q->s->ns, it, SdbNs *, ns) {
 			q_puts (q, ns->name);
 		}
 		return true;
@@ -158,7 +158,7 @@ static bool q_dump(Query *q) {
 		SdbList *list = sdb_foreach_list (q->s, true);
 		SdbListIter *iter;
 		SdbKv *kv;
-		ls_foreach_cast (list, iter, SdbKv*, kv) {
+		ls_foreach_cast (list, iter, SdbKv *, kv) {
 			foreach_list_cb (&user, sdbkv_key (kv), sdbkv_value (kv));
 		}
 		ls_free (list);
@@ -173,7 +173,7 @@ static void q_grep(Query *q) {
 		SdbKv *kv;
 		SdbListIter *li;
 		SdbList *l = sdb_foreach_match (q->s, q->cmd + 2, false);
-		ls_foreach_cast (l, li, SdbKv*, kv) {
+		ls_foreach_cast (l, li, SdbKv *, kv) {
 			strbuf_append (q->out, sdbkv_key (kv), 0);
 			strbuf_append (q->out, "=", 0);
 			strbuf_append (q->out, sdbkv_value (kv), 1);
@@ -730,7 +730,7 @@ static char *slurp(const char *file) {
 	return text;
 }
 
-SDB_API bool sdb_query_file(Sdb *s, const char* file) {
+SDB_API bool sdb_query_file(Sdb *s, const char *file) {
 	int ret = 0;
 	char *txt = slurp (file);
 	if (txt) {

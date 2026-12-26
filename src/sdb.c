@@ -6,7 +6,7 @@
 #include "sdb_private.h"
 
 static inline SdbKv *next_kv(HtPP *ht, SdbKv *kv) {
-	return (SdbKv *)((uintptr_t)kv + ht->opt.elem_size);
+	return (SdbKv *) ((uintptr_t)kv + ht->opt.elem_size);
 }
 
 #define BUCKET_FOREACH(ht, bt, j, kv)					\
@@ -25,12 +25,12 @@ static inline int nextcas(SdbKv const *kv) {
 	return kv->cas + 1;
 }
 
-SDB_API Sdb* sdb_new0(void) {
+SDB_API Sdb *sdb_new0(void) {
 	return sdb_new (NULL, NULL, 0);
 }
 
-SDB_API Sdb* sdb_new(const char *path, const char *name, int lock) {
-	Sdb* s = (Sdb*)sdb_gh_calloc (1, sizeof (Sdb));
+SDB_API Sdb *sdb_new(const char *path, const char *name, int lock) {
+	Sdb *s = (Sdb *)sdb_gh_calloc (1, sizeof (Sdb));
 	if (!s) {
 		return NULL;
 	}
@@ -99,7 +99,7 @@ fail:
 }
 
 // XXX: this is wrong. stuff not stored in memory is lost
-SDB_API void sdb_file(Sdb* s, const char *dir) {
+SDB_API void sdb_file(Sdb *s, const char *dir) {
 	const int lock = s->lock;
 	sdb_unlock_db (s);
 	sdb_gh_free (s->dir);
@@ -108,11 +108,11 @@ SDB_API void sdb_file(Sdb* s, const char *dir) {
 }
 
 static bool sdb_merge_cb(void *user, const char *k, const char *v) {
-	sdb_set ((Sdb*)user, k, v, 0);
+	sdb_set ((Sdb *)user, k, v, 0);
 	return true;
 }
 
-SDB_API bool sdb_merge(Sdb* d, Sdb *s) {
+SDB_API bool sdb_merge(Sdb *d, Sdb *s) {
 	return sdb_foreach (s, sdb_merge_cb, d);
 }
 
@@ -147,7 +147,7 @@ SDB_API int sdb_count(Sdb *s) {
 	return count;
 }
 
-static void sdb_fini(Sdb* s, bool donull) {
+static void sdb_fini(Sdb *s, bool donull) {
 	if (!s) {
 		return;
 	}
@@ -174,7 +174,7 @@ static void sdb_fini(Sdb* s, bool donull) {
 	}
 }
 
-SDB_API bool sdb_free(Sdb* s) {
+SDB_API bool sdb_free(Sdb *s) {
 	if (s && s->ht && s->refs) {
 		s->refs--;
 		if (s->refs < 1) {
@@ -188,7 +188,7 @@ SDB_API bool sdb_free(Sdb* s) {
 	return false;
 }
 
-SDB_API const char *sdb_const_get_len(Sdb* s, const char *key, int *vlen, ut32 *cas) {
+SDB_API const char *sdb_const_get_len(Sdb *s, const char *key, int *vlen, ut32 *cas) {
 	ut32 pos, len;
 	ut64 now = 0LL;
 	bool found;
@@ -207,7 +207,7 @@ SDB_API const char *sdb_const_get_len(Sdb* s, const char *key, int *vlen, ut32 *
 
 	/* search in memory */
 	if (s->ht) {
-		SdbKv *kv = (SdbKv*) sdb_ht_find_kvp (s->ht, key, &found);
+		SdbKv *kv = (SdbKv *)sdb_ht_find_kvp (s->ht, key, &found);
 		if (found) {
 			char *kvv = sdbkv_value (kv);
 			if (!kvv || !*kvv) {
@@ -239,7 +239,7 @@ SDB_API const char *sdb_const_get_len(Sdb* s, const char *key, int *vlen, ut32 *
 	if (s->fd == -1) {
 		return NULL;
 	}
-	(void) cdb_findstart (&s->db);
+	(void)cdb_findstart (&s->db);
 	if (!s->ht || cdb_findnext (&s->db, s->ht->opt.hashfn (key), key, keylen) < 1) {
 		return NULL;
 	}
@@ -254,7 +254,7 @@ SDB_API const char *sdb_const_get_len(Sdb* s, const char *key, int *vlen, ut32 *
 	return s->db.map + pos;
 }
 
-SDB_API const char *sdb_const_get(Sdb* s, const char *key, ut32 *cas) {
+SDB_API const char *sdb_const_get(Sdb *s, const char *key, ut32 *cas) {
 	return sdb_const_get_len (s, key, NULL, cas);
 }
 
@@ -286,12 +286,12 @@ SDB_API const char *sdb_const_getf(Sdb *s, ut32 *cas, const char *fmt, ...) {
 	return value;
 }
 
-SDB_API char *sdb_get_len(Sdb* s, const char *key, int *vlen, ut32 *cas) {
+SDB_API char *sdb_get_len(Sdb *s, const char *key, int *vlen, ut32 *cas) {
 	const char *value = sdb_const_get_len (s, key, vlen, cas);
-	return value ? sdb_strdup (value) : NULL;
+	return value? sdb_strdup (value): NULL;
 }
 
-SDB_API char *sdb_get(Sdb* s, const char *key, ut32 *cas) {
+SDB_API char *sdb_get(Sdb *s, const char *key, ut32 *cas) {
 	return sdb_get_len (s, key, NULL, cas);
 }
 
@@ -303,13 +303,13 @@ SDB_API char *sdb_getf(Sdb *s, ut32 *cas, const char *fmt, ...) {
 	return value? sdb_strdup (value): NULL;
 }
 
-SDB_API char *sdb_nget(Sdb* s, ut64 nkey, ut32 *cas) {
+SDB_API char *sdb_nget(Sdb *s, ut64 nkey, ut32 *cas) {
 	char buf[SDB_NUM_BUFSZ];
 	const char *key = sdb_itoa (nkey, 16, buf, sizeof (buf));
 	return sdb_get_len (s, key, NULL, cas);
 }
 
-SDB_API bool sdb_unset(Sdb* s, const char *key, ut32 cas) {
+SDB_API bool sdb_unset(Sdb *s, const char *key, ut32 cas) {
 	return key? sdb_set (s, key, "", cas): 0;
 }
 
@@ -326,7 +326,7 @@ SDB_API bool sdb_unsetf(Sdb *s, ut32 cas, const char *fmt, ...) {
 	return res;
 }
 
-SDB_API bool sdb_nunset(Sdb* s, ut64 nkey, ut32 cas) {
+SDB_API bool sdb_nunset(Sdb *s, ut64 nkey, ut32 cas) {
 	return sdb_nset (s, nkey, "", cas);
 }
 
@@ -462,14 +462,14 @@ SDB_API bool sdb_concat(Sdb *s, const char *key, const char *value, ut32 cas) {
 }
 
 // set if not defined
-SDB_API bool sdb_add(Sdb* s, const char *key, const char *val, ut32 cas) {
+SDB_API bool sdb_add(Sdb *s, const char *key, const char *val, ut32 cas) {
 	if (sdb_exists (s, key)) {
 		return 0;
 	}
 	return sdb_set (s, key, val, cas);
 }
 
-SDB_API bool sdb_nadd(Sdb* s, ut64 nkey, const char *val, ut32 cas) {
+SDB_API bool sdb_nadd(Sdb *s, ut64 nkey, const char *val, ut32 cas) {
 	char buf[SDB_NUM_BUFSZ];
 	const char *key = sdb_itoa (nkey, 16, buf, sizeof (buf));
 	return sdb_add (s, key, val, cas);
@@ -484,7 +484,7 @@ SDB_API bool sdb_existsf(Sdb *s, const char *fmt, ...) {
 	return ok? sdb_exists (s, key): false;
 }
 
-SDB_API bool sdb_exists(Sdb* s, const char *key) {
+SDB_API bool sdb_exists(Sdb *s, const char *key) {
 	ut32 pos;
 	char ch;
 	bool found;
@@ -492,7 +492,7 @@ SDB_API bool sdb_exists(Sdb* s, const char *key) {
 		return false;
 	}
 	size_t klen = strlen (key);
-	SdbKv *kv = (SdbKv*)sdb_ht_find_kvp (s->ht, key, &found);
+	SdbKv *kv = (SdbKv *)sdb_ht_find_kvp (s->ht, key, &found);
 	if (found && kv) {
 		char *v = sdbkv_value (kv);
 		return v && *v;
@@ -525,7 +525,7 @@ static int sdb_open_text(Sdb *s, const char *file) {
 }
 
 SDB_API int sdb_open(Sdb *s, const char *file) {
-        struct stat st;
+	struct stat st;
 	if (!s) {
 		return -1;
 	}
@@ -578,7 +578,7 @@ SDB_API void sdb_close(Sdb *s) {
 	}
 }
 
-SDB_API void sdb_reset(Sdb* s) {
+SDB_API void sdb_reset(Sdb *s) {
 	if (!s) {
 		return;
 	}
@@ -638,11 +638,11 @@ SDB_API bool sdbkv_match(SdbKv *kv, const char *expr) {
 	return match (sdbkv_key (kv), expr);
 }
 
-SDB_API SdbKv* sdbkv_new(const char *k, const char *v) {
+SDB_API SdbKv *sdbkv_new(const char *k, const char *v) {
 	return sdbkv_new2 (k, strlen (k), v, strlen (v));
 }
 
-SDB_API SdbKv* sdbkv_new2(const char *k, int kl, const char *v, int vl) {
+SDB_API SdbKv *sdbkv_new2(const char *k, int kl, const char *v, int vl) {
 	SdbKv *kv;
 	if (v) {
 		if (vl >= SDB_VSZ) {
@@ -691,7 +691,7 @@ SDB_API void sdbkv_free(SdbKv *kv) {
 	}
 }
 
-static ut32 sdb_set_internal(Sdb* s, const char *key, char *val, bool owned, ut32 cas) {
+static ut32 sdb_set_internal(Sdb *s, const char *key, char *val, bool owned, ut32 cas) {
 	ut32 vlen, klen;
 	bool found;
 	if (!s || !key) {
@@ -780,11 +780,11 @@ static ut32 sdb_set_internal(Sdb* s, const char *key, char *val, bool owned, ut3
 	return 0;
 }
 
-SDB_API bool sdb_set_owned(Sdb* s, const char *key, char *val, ut32 cas) {
+SDB_API bool sdb_set_owned(Sdb *s, const char *key, char *val, ut32 cas) {
 	return sdb_set_internal (s, key, val, true, cas);
 }
 
-SDB_API bool sdb_set(Sdb* s, const char *key, const char *val, ut32 cas) {
+SDB_API bool sdb_set(Sdb *s, const char *key, const char *val, ut32 cas) {
 	return sdb_set_internal (s, key, (char *)val, false, cas);
 }
 
@@ -796,13 +796,13 @@ SDB_API bool sdb_setf(Sdb *s, const char *val, ut32 cas, const char *fmt, ...) {
 	return res;
 }
 
-SDB_API bool sdb_nset(Sdb* s, ut64 nkey, const char *val, ut32 cas) {
+SDB_API bool sdb_nset(Sdb *s, ut64 nkey, const char *val, ut32 cas) {
 	char buf[SDB_NUM_BUFSZ];
 	const char *key = sdb_itoa (nkey, 16, buf, sizeof (buf));
 	return sdb_set_internal (s, key, (char *)val, false, cas);
 }
 
-SDB_API bool sdb_num_nset(Sdb* s, ut64 nkey, ut64 nval, ut32 cas) {
+SDB_API bool sdb_num_nset(Sdb *s, ut64 nkey, ut64 nval, ut32 cas) {
 	char buf[SDB_NUM_BUFSZ];
 	const char *key = sdb_itoa (nkey, 16, buf, sizeof (buf));
 	return sdb_num_set (s, key, nval, cas);
@@ -833,7 +833,7 @@ static int __cmp_asc(const void *a, const void *b) {
 	return strcmp (sdbkv_key (ka), sdbkv_key (kb));
 }
 
-SDB_API SdbList *sdb_foreach_list(Sdb* s, bool sorted) {
+SDB_API SdbList *sdb_foreach_list(Sdb *s, bool sorted) {
 	SdbList *list = ls_newf ((SdbListFree)sdbkv_free);
 	sdb_foreach (s, sdb_foreach_list_cb, list);
 	if (sorted) {
@@ -865,12 +865,12 @@ static bool sdb_foreach_list_filter_cb(void *user, const char *k, const char *v)
 		ls_append (list, kv);
 	}
 	return true;
- err:
+err:
 	sdbkv_free (kv);
 	return false;
 }
 
-SDB_API SdbList *sdb_foreach_list_filter(Sdb* s, SdbForeachCallback filter, bool sorted) {
+SDB_API SdbList *sdb_foreach_list_filter(Sdb *s, SdbForeachCallback filter, bool sorted) {
 	struct foreach_list_filter_t u;
 	SdbList *list = ls_newf ((SdbListFree)sdbkv_free);
 
@@ -893,8 +893,8 @@ typedef struct {
 } _match_sdb_user;
 
 static bool sdb_foreach_match_cb(void *user, const char *k, const char *v) {
-	_match_sdb_user *o = (_match_sdb_user*)user;
-	SdbKv tkv = {{0}};
+	_match_sdb_user *o = (_match_sdb_user *)user;
+	SdbKv tkv = { { 0 } };
 	tkv.base.key = (char *)k;
 	tkv.base.value = (char *)v;
 	if (sdbkv_match (&tkv, o->expr)) {
@@ -912,7 +912,7 @@ static bool sdb_foreach_match_cb(void *user, const char *k, const char *v) {
 	return true;
 }
 
-SDB_API SdbList *sdb_foreach_match(Sdb* s, const char *expr, bool single) {
+SDB_API SdbList *sdb_foreach_match(Sdb *s, const char *expr, bool single) {
 	SdbList *list = ls_newf ((SdbListFree)sdbkv_free);
 	_match_sdb_user o = { expr, list, single };
 	sdb_foreach (s, sdb_foreach_match_cb, &o);
@@ -934,7 +934,7 @@ static bool sdb_foreach_end(Sdb *s, bool result) {
 
 static bool sdb_foreach_cdb(Sdb *s, SdbForeachCallback cb, SdbForeachCallback cb2, void *user) {
 	char *v = NULL;
-	char k[SDB_MAX_KEY] = {0};
+	char k[SDB_MAX_KEY] = { 0 };
 	bool found;
 	sdb_dump_begin (s);
 	while (sdb_dump_dupnext (s, k, &v, NULL)) {
@@ -960,7 +960,7 @@ static bool sdb_foreach_cdb(Sdb *s, SdbForeachCallback cb, SdbForeachCallback cb
 	return true;
 }
 
-SDB_API bool sdb_foreach(Sdb* s, SdbForeachCallback cb, void *user) {
+SDB_API bool sdb_foreach(Sdb *s, SdbForeachCallback cb, void *user) {
 	if (!s) {
 		return false;
 	}
@@ -1024,7 +1024,7 @@ static bool _remove_persisted(void *user, const void *key, const void *value) {
 	return true;
 }
 
-SDB_API bool sdb_sync(Sdb* s) {
+SDB_API bool sdb_sync(Sdb *s) {
 	ut32 i;
 
 	if (!s) {
@@ -1077,7 +1077,7 @@ fail:
 	return false;
 }
 
-SDB_API void sdb_dump_begin(Sdb* s) {
+SDB_API void sdb_dump_begin(Sdb *s) {
 	if (s->fd != -1) {
 		s->pos = sizeof (((struct cdb_make *)0)->final);
 		seek_set (s->fd, s->pos);
@@ -1086,9 +1086,9 @@ SDB_API void sdb_dump_begin(Sdb* s) {
 	}
 }
 
-SDB_API SdbKv *sdb_dump_next(Sdb* s) {
+SDB_API SdbKv *sdb_dump_next(Sdb *s) {
 	char *v = NULL;
-	char k[SDB_MAX_KEY] = {0};
+	char k[SDB_MAX_KEY] = { 0 };
 	int vl = 0;
 	// we dont need to malloc, because all values are null terminated in memory.
 	if (!sdb_dump_dupnext (s, k, &v, &vl)) {
@@ -1102,7 +1102,7 @@ SDB_API SdbKv *sdb_dump_next(Sdb* s) {
 	return &s->tmpkv;
 }
 
-SDB_API bool sdb_dump_hasnext(Sdb* s) {
+SDB_API bool sdb_dump_hasnext(Sdb *s) {
 	ut32 k, v;
 	if (!cdb_getkvlen (&s->db, &k, &v, s->pos)) {
 		return false;
@@ -1123,7 +1123,7 @@ SDB_API bool sdb_stats(Sdb *s, ut32 *disk, ut32 *mem) {
 		if (s->fd != -1) {
 			sdb_dump_begin (s);
 			while (sdb_dump_hasnext (s)) {
-				count ++;
+				count++;
 			}
 		}
 		*disk = count;
@@ -1135,7 +1135,7 @@ SDB_API bool sdb_stats(Sdb *s, ut32 *disk, ut32 *mem) {
 }
 
 // TODO: make it static? internal api?
-SDB_API bool sdb_dump_dupnext(Sdb* s, char *key, char **value, int *_vlen) {
+SDB_API bool sdb_dump_dupnext(Sdb *s, char *key, char **value, int *_vlen) {
 	ut32 vlen = 0, klen = 0;
 	if (value) {
 		*value = NULL;
@@ -1188,7 +1188,7 @@ static inline ut64 parse_expire(ut64 e) {
 	return e;
 }
 
-SDB_API bool sdb_expire_set(Sdb* s, const char *key, ut64 expire, ut32 cas) {
+SDB_API bool sdb_expire_set(Sdb *s, const char *key, ut64 expire, ut32 cas) {
 	char *buf;
 	ut32 pos, len;
 	SdbKv *kv;
@@ -1201,7 +1201,7 @@ SDB_API bool sdb_expire_set(Sdb* s, const char *key, ut64 expire, ut32 cas) {
 		s->expire = parse_expire (expire);
 		return true;
 	}
-	kv = (SdbKv*)sdb_ht_find_kvp (s->ht, key, &found);
+	kv = (SdbKv *)sdb_ht_find_kvp (s->ht, key, &found);
 	if (found && kv) {
 		if (*sdbkv_value (kv)) {
 			if (!cas || cas == kv->cas) {
@@ -1214,7 +1214,7 @@ SDB_API bool sdb_expire_set(Sdb* s, const char *key, ut64 expire, ut32 cas) {
 	if (s->fd == -1) {
 		return false;
 	}
-	(void) cdb_findstart (&s->db);
+	(void)cdb_findstart (&s->db);
 	if (!cdb_findnext (&s->db, sdb_hash (key), key, strlen (key))) {
 		return false;
 	}
@@ -1223,7 +1223,7 @@ SDB_API bool sdb_expire_set(Sdb* s, const char *key, ut64 expire, ut32 cas) {
 	if (len < 1 || len >= INT32_MAX) {
 		return false;
 	}
-	if (!(buf = (char *)sdb_gh_calloc (1, len + 1))) {
+	if (! (buf = (char *)sdb_gh_calloc (1, len + 1))) {
 		return false;
 	}
 	cdb_read (&s->db, buf, len, pos);
@@ -1232,9 +1232,9 @@ SDB_API bool sdb_expire_set(Sdb* s, const char *key, ut64 expire, ut32 cas) {
 	return sdb_expire_set (s, key, expire, cas); // recursive
 }
 
-SDB_API ut64 sdb_expire_get(Sdb* s, const char *key, ut32 *cas) {
+SDB_API ut64 sdb_expire_get(Sdb *s, const char *key, ut32 *cas) {
 	bool found = false;
-	SdbKv *kv = (SdbKv*)sdb_ht_find_kvp (s->ht, key, &found);
+	SdbKv *kv = (SdbKv *)sdb_ht_find_kvp (s->ht, key, &found);
 	if (found && kv && *sdbkv_value (kv)) {
 		if (cas) {
 			*cas = kv->cas;
@@ -1244,7 +1244,7 @@ SDB_API ut64 sdb_expire_get(Sdb* s, const char *key, ut32 *cas) {
 	return 0LL;
 }
 
-SDB_API bool sdb_hook(Sdb* s, SdbHook cb, void* user) {
+SDB_API bool sdb_hook(Sdb *s, SdbHook cb, void *user) {
 	int i = 0;
 	SdbHook hook;
 	SdbListIter *iter;
@@ -1253,7 +1253,7 @@ SDB_API bool sdb_hook(Sdb* s, SdbHook cb, void* user) {
 	}
 	if (s->hooks) {
 		ls_foreach_cast (s->hooks, iter, SdbHook, hook) {
-			if (!(i % 2) && (hook == cb)) {
+			if (! (i % 2) && (hook == cb)) {
 				return false;
 			}
 			i++;
@@ -1265,17 +1265,17 @@ SDB_API bool sdb_hook(Sdb* s, SdbHook cb, void* user) {
 		}
 		s->hooks->free = NULL;
 	}
-	ls_append (s->hooks, (void*)cb);
+	ls_append (s->hooks, (void *)cb);
 	ls_append (s->hooks, user);
 	return true;
 }
 
-SDB_API bool sdb_unhook(Sdb* s, SdbHook h) {
+SDB_API bool sdb_unhook(Sdb *s, SdbHook h) {
 	int i = 0;
 	SdbHook hook;
 	SdbListIter *iter, *iter2;
 	ls_foreach_cast (s->hooks, iter, SdbHook, hook) {
-		if (!(i % 2) && (hook == h)) {
+		if (! (i % 2) && (hook == h)) {
 			iter2 = iter->n;
 			ls_delete (s->hooks, iter);
 			ls_delete (s->hooks, iter2);
@@ -1294,7 +1294,7 @@ SDB_API int sdb_hook_call(Sdb *s, const char *k, const char *v) {
 		s->last = sdb_now ();
 	}
 	ls_foreach_cast (s->hooks, iter, SdbHook, hook) {
-		if (!(i % 2) && k && iter->n) {
+		if (! (i % 2) && k && iter->n) {
 			void *u = iter->n->data;
 			hook (s, u, k, v);
 		}
@@ -1334,7 +1334,7 @@ SDB_API void sdb_config(Sdb *s, int options) {
 	}
 }
 
-SDB_API bool sdb_unlink(Sdb* s) {
+SDB_API bool sdb_unlink(Sdb *s) {
 	// unlink first, sdb_fini frees s->dir
 	bool ret = sdb_disk_unlink (s);
 	sdb_fini (s, true);
@@ -1363,7 +1363,7 @@ SDB_API void sdb_copy(Sdb *src, Sdb *dst) {
 	sdb_foreach (src, copy_foreach_cb, dst);
 	SdbListIter *it;
 	SdbNs *ns;
-	ls_foreach_cast (src->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (src->ns, it, SdbNs *, ns) {
 		sdb_copy (ns->sdb, sdb_ns (dst, ns->name, true));
 	}
 }
@@ -1413,8 +1413,8 @@ static bool like_cb(void *user, const char *k, const char *v) {
 	}
 	if (lcd->array) {
 		int idx = lcd->array_index;
-		int newsize = lcd->array_size + sizeof (char*) * 2;
-		const char **newarray = (const char **)sdb_gh_realloc ((void*)lcd->array, newsize);
+		int newsize = lcd->array_size + sizeof (char *) * 2;
+		const char **newarray = (const char **)sdb_gh_realloc ((void *)lcd->array, newsize);
 		if (!newarray) {
 			return false;
 		}
@@ -1425,7 +1425,7 @@ static bool like_cb(void *user, const char *k, const char *v) {
 		lcd->array[idx + 1] = v;
 		lcd->array[idx + 2] = NULL;
 		lcd->array[idx + 3] = NULL;
-		lcd->array_index = idx+2;
+		lcd->array_index = idx + 2;
 	} else {
 		if (lcd->cb) {
 			lcd->cb (lcd->sdb, k, v);
@@ -1434,7 +1434,7 @@ static bool like_cb(void *user, const char *k, const char *v) {
 	return true;
 }
 
-SDB_API char** sdb_like(Sdb *s, const char *k, const char *v, SdbForeachCallback cb) {
+SDB_API char **sdb_like(Sdb *s, const char *k, const char *v, SdbForeachCallback cb) {
 	LikeCallbackData lcd = { s, k, v, cb, NULL, 0, 0 };
 	if (cb) {
 		sdb_foreach (s, like_cb, &lcd);
@@ -1446,7 +1446,7 @@ SDB_API char** sdb_like(Sdb *s, const char *k, const char *v, SdbForeachCallback
 	if (v && !*v) {
 		lcd.val = NULL;
 	}
-	lcd.array_size = sizeof (char*) * 2;
+	lcd.array_size = sizeof (char *) * 2;
 	lcd.array = (const char **)sdb_gh_calloc (lcd.array_size, 1); // XXX shouldnt be const
 	if (!lcd.array) {
 		return NULL;
@@ -1454,8 +1454,8 @@ SDB_API char** sdb_like(Sdb *s, const char *k, const char *v, SdbForeachCallback
 	lcd.array_index = 0;
 	sdb_foreach (s, like_cb, &lcd);
 	if (lcd.array_index == 0) {
-		sdb_gh_free ((void*)lcd.array);
+		sdb_gh_free ((void *)lcd.array);
 		return NULL;
 	}
-	return (char**)lcd.array;
+	return (char **)lcd.array;
 }

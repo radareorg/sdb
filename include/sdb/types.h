@@ -15,27 +15,27 @@ extern "C" {
 #endif
 
 #undef eprintf
-#define eprintf(...) fprintf(stderr,__VA_ARGS__)
+#define eprintf(...) fprintf (stderr, __VA_ARGS__)
 
 // Inspired in https://gcc.gnu.org/wiki/Visibility
 #ifndef SDB_API
-	#undef SDB_IPI
-	#if defined _WIN32 || defined __CYGWIN__
-		#ifdef __GNUC__
-			#define SDB_API __attribute__ ((dllexport))
-		#else
-			#define SDB_API __declspec(dllexport) // Note: actually gcc seems to also supports this syntax.
-		#endif
-		#define SDB_IPI
-	#else
-	#if __GNUC__ >= 4
-		#define SDB_API __attribute__ ((visibility ("default")))
-		#define SDB_IPI  __attribute__ ((visibility ("hidden")))
-	#else
-		#define SDB_API
-		#define SDB_IPI
-	#endif
-	#endif
+#undef SDB_IPI
+#if defined _WIN32 || defined __CYGWIN__
+#ifdef __GNUC__
+#define SDB_API __attribute__((dllexport))
+#else
+#define SDB_API __declspec (dllexport) // Note: actually gcc seems to also supports this syntax.
+#endif
+#define SDB_IPI
+#else
+#if __GNUC__ >= 4
+#define SDB_API __attribute__((visibility("default")))
+#define SDB_IPI __attribute__((visibility("hidden")))
+#else
+#define SDB_API
+#define SDB_IPI
+#endif
+#endif
 #endif
 
 #if MINGW || __MINGW32__ || __MINGW64__
@@ -86,11 +86,11 @@ extern "C" {
 #endif
 
 #ifndef UNUSED
-#  define UNUSED
+#define UNUSED
 #  ifdef __GNUC__
 #    if __GNUC__ >= 4
 #      undef UNUSED
-#      define UNUSED __attribute__((__unused__))
+#define UNUSED __attribute__((__unused__))
 #    endif
 #  endif
 #endif
@@ -104,31 +104,31 @@ extern "C" {
 // TODO: deprecate R_NEW
 #ifndef R_NEW
 //it means we are within sdb
-#define R_NEW(x) (x*)sdb_gh_malloc(sizeof(x))
+#define R_NEW(x) (x *)sdb_gh_malloc (sizeof (x))
 #endif
 #ifndef R_NEW0
-#define R_NEW0(x) (x*)sdb_gh_calloc(1, sizeof(x))
+#define R_NEW0(x) (x *)sdb_gh_calloc (1, sizeof (x))
 #endif
 #ifndef R_FREE
 #define R_FREE(x) { sdb_gh_free (x); x = NULL; }
 #endif
 #define UT32_MAX ((ut32)0xffffffff)
-#define UT64_MAX ((ut64)(0xffffffffffffffffLL))
+#define UT64_MAX ((ut64) (0xffffffffffffffffLL))
 #endif
 #ifndef R_MAX_DEFINED
-#define R_MAX(x,y) (((x)>(y))?(x):(y))
+#define R_MAX(x,y) (((x) > (y))? (x): (y))
 #define R_MAX_DEFINED 1
 #endif
 
 #ifndef R_MIN_DEFINED
-#define R_MIN(x,y) (((x)>(y))?(y):(x))
+#define R_MIN(x,y) (((x) > (y))? (y): (x))
 #define R_MIN_DEFINED 1
 #endif
 
 #include "config.h"
 
 static inline int seek_set(int fd, off_t pos) {
-	return ((fd == -1) || (lseek (fd, (off_t) pos, SEEK_SET) == -1))? 0:1;
+	return ((fd == -1) || (lseek (fd, (off_t)pos, SEEK_SET) == -1))? 0: 1;
 }
 
 static inline void ut32_pack(char s[4], ut32 u) {
@@ -151,13 +151,13 @@ static inline void ut32_pack_big(char s[4], ut32 u) {
 
 static inline void ut32_unpack(char s[4], ut32 *u) {
 	ut32 result = 0;
-	result = (ut8) s[3];
+	result = (ut8)s[3];
 	result <<= 8;
-	result += (ut8) s[2];
+	result += (ut8)s[2];
 	result <<= 8;
-	result += (ut8) s[1];
+	result += (ut8)s[1];
 	result <<= 8;
-	result += (ut8) s[0];
+	result += (ut8)s[0];
 	*u = result;
 }
 

@@ -9,7 +9,7 @@
 #include "json/api.c"
 #include "json/indent.c"
 
-SDB_API char *sdb_json_get_str (const char *json, const char *path) {
+SDB_API char *sdb_json_get_str(const char *json, const char *path) {
 	Rangstr rs = json_get (json, path);
 	return rangstr_dup (&rs);
 }
@@ -151,7 +151,7 @@ SDB_API bool sdb_json_set(Sdb *s, const char *k, const char *p, const char *v, u
 		char *buf = (char *)sdb_gh_malloc (buf_len);
 		if (buf) {
 			int is_str = isstring (v);
-			const char *quote = is_str ? "\"" : "";
+			const char *quote = is_str? "\"": "";
 			const char *comma = ""; // XX: or comma
 			if (js[0] && js[1] != '}') {
 				comma = ",";
@@ -344,7 +344,7 @@ SDB_API const char *sdb_json_format(SdbJsonString *s, const char *fmt, ...) {
 }
 
 #if 0
-int main () {
+int main() {
 	SdbJsonString s = {
 		0
 	};

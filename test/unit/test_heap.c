@@ -64,7 +64,9 @@ static bool test_heap_realloc_grows_in_place(void) {
 }
 
 static bool test_heap_page_free_smoke(void) {
-	enum { EXACT_PAGE_PAYLOAD = 131056 };
+	enum {
+		EXACT_PAGE_PAYLOAD = 131056
+	};
 	use_custom_heap ();
 	for (int i = 0; i < 64; i++) {
 		char *ptr = sdb_gh_malloc (EXACT_PAGE_PAYLOAD);

@@ -17,16 +17,16 @@ extern "C" {
 #define CDB_HASHSTART 5381
 
 struct cdb {
-	char *map;   /* 0 if no map is available */
-	int fd;      /* filedescriptor */
-	ut32 size;   /* initialized if map is nonzero */
-	ut32 loop;   /* number of hash slots searched under this key */
-	ut32 khash;  /* initialized if loop is nonzero */
-	ut32 kpos;   /* initialized if loop is nonzero */
-	ut32 hpos;   /* initialized if loop is nonzero */
+	char *map; /* 0 if no map is available */
+	int fd; /* filedescriptor */
+	ut32 size; /* initialized if map is nonzero */
+	ut32 loop; /* number of hash slots searched under this key */
+	ut32 khash; /* initialized if loop is nonzero */
+	ut32 kpos; /* initialized if loop is nonzero */
+	ut32 hpos; /* initialized if loop is nonzero */
 	ut32 hslots; /* initialized if loop is nonzero */
-	ut32 dpos;   /* initialized if cdb_findnext() returns 1 */
-	ut32 dlen;   /* initialized if cdb_findnext() returns 1 */
+	ut32 dpos; /* initialized if cdb_findnext() returns 1 */
+	ut32 dlen; /* initialized if cdb_findnext() returns 1 */
 };
 
 /* TODO THIS MUST GTFO! */

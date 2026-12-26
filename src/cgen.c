@@ -23,8 +23,8 @@ SDB_API char *sdb_cgen_header(const char *cname, bool textmode) {
 			"\n"
 			"struct kv { const char *name; const char *value; };\n"
 			"%%", 1);
-		strbuf_appendf (sb, 1, "// gperf -aclEDCIG --null-strings -H sdb_hash_c_%s -N sdb_get_c_%s -t %s.gperf > %s.c", 
-				cname, cname, cname, cname);
+		strbuf_appendf (sb, 1, "// gperf -aclEDCIG --null-strings -H sdb_hash_c_%s -N sdb_get_c_%s -t %s.gperf > %s.c",
+			cname, cname, cname, cname);
 		strbuf_appendf (sb, 1, "// gcc -DMAIN=1 %s.c ; ./a.out > %s.h", cname, cname);
 	}
 	return strbuf_drain (sb);
@@ -59,7 +59,7 @@ SDB_API char *sdb_cgen_footer(const char *name, const char *cname, bool textmode
 			"  while (*s) { sum += *s; s++; }\n"
 			"  return sum;\n"
 			"}", 1);
-		
+
 		strbuf_appendf (sb, 1,
 			"struct {const char *name;void *get;void *hash;void *foreach;} gperf_%s = {\n"
 			"  .name = \"%s\",\n"
@@ -74,7 +74,7 @@ SDB_API char *sdb_cgen_footer(const char *name, const char *cname, bool textmode
 			"	printf (\"%%s\\n\", s);\n"
 			"}\n"
 			"#endif", cname, name, cname, cname, cname, cname);
-		
+
 		return strbuf_drain (sb);
 	}
 	strbuf_append (sb, "%%\n"
@@ -94,8 +94,8 @@ SDB_API char *sdb_cgen_footer(const char *name, const char *cname, bool textmode
 	strbuf_appendf (sb, 1, "const unsigned int gperf_%s_hash(const char *s) {", cname);
 	strbuf_appendf (sb, 1, "\treturn sdb_hash_c_%s(s, strlen (s));", cname);
 	strbuf_append (sb, "}", 1);
-	
-	strbuf_appendf (sb, 1, 
+
+	strbuf_appendf (sb, 1,
 		"struct {const char*name;void*get;void*hash;void *foreach;} gperf_%s = {\n"
 		"\t.name = \"%s\",\n"
 		"\t.get = &gperf_%s_get,\n"
@@ -133,8 +133,7 @@ SDB_API char *sdb_cgen_footer(const char *name, const char *cname, bool textmode
 		"}\n"
 		"#endif",
 		cname, name, cname, cname, cname, name, name, cname, cname, cname, cname);
-		
+
 	strbuf_append (sb, "", 1);
 	return strbuf_drain (sb);
 }
-

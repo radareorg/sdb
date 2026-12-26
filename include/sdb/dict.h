@@ -1,4 +1,3 @@
-
 #define MHTSZ 32
 
 typedef ut64 dicti;
@@ -26,7 +25,7 @@ typedef struct {
 typedef dict SdbMini;
 
 SDB_API dict *dict_new(ut32 size, dict_freecb f);
-SDB_API void dict_free(dict*);
+SDB_API void dict_free(dict *);
 SDB_API bool dict_init(dict *m, ut32, dict_freecb f);
 SDB_API void dict_fini(dict *m);
 SDB_API ut32 dict_stats(dict *m, ut32 nb);

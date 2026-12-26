@@ -10,7 +10,7 @@ SDB_API void sdb_ns_lock(Sdb *s, int lock, int depth) {
 	}
 	s->ns_lock = lock;
 	if (depth) { // handles -1 as infinite
-		ls_foreach_cast (s->ns, it, SdbNs*, ns) {
+		ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 			sdb_ns_lock (ns->sdb, lock, depth - 1);
 		}
 	}
@@ -20,7 +20,7 @@ static int in_list(SdbList *list, void *item) {
 	SdbNs *ns;
 	SdbListIter *it;
 	if (list && item) {
-		ls_foreach_cast (list, it, SdbNs*, ns) {
+		ls_foreach_cast (list, it, SdbNs *, ns) {
 			if (item == ns) {
 				return 1;
 			}
@@ -42,7 +42,7 @@ static void ns_free(Sdb *s, SdbList *list) {
 		return;
 	}
 	ls_append (list, s);
-	ls_foreach_cast (s->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 		deleted = 0;
 		next.n = it->n;
 		if (!in_list (list, ns)) {
@@ -111,7 +111,7 @@ SDB_API void sdb_ns_reset(Sdb *s) {
 	if (!s || !s->ns) {
 		return;
 	}
-	ls_foreach_cast (s->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 		if (ns->sdb) {
 			if (ns->sdb->refs > 1) {
 				ns->sdb->refs--;
@@ -130,13 +130,13 @@ SDB_API void sdb_ns_reset(Sdb *s) {
 	s->ns = NULL;
 }
 
-static SdbNs *sdb_ns_new (Sdb *s, const char *name, ut32 hash) {
+static SdbNs *sdb_ns_new(Sdb *s, const char *name, ut32 hash) {
 	char dir[SDB_MAX_PATH];
 	SdbNs *ns;
 	if (s->dir && *s->dir && name && *name) {
 		int dir_len = strlen (s->dir);
 		int name_len = strlen (name);
-		if ((dir_len+name_len+3)>SDB_MAX_PATH) {
+		if ((dir_len + name_len + 3) > SDB_MAX_PATH) {
 			return NULL;
 		}
 		memcpy (dir, s->dir, dir_len);
@@ -177,7 +177,7 @@ SDB_API bool sdb_ns_unset(Sdb *s, const char *name, Sdb *r) {
 	SdbNs *ns;
 	SdbListIter *it;
 	if (s && (name || r)) {
-		ls_foreach_cast (s->ns, it, SdbNs*, ns) {
+		ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 			if ((name && !strcmp (name, ns->name)) || (r && ns->sdb == r)) {
 				ls_delete (s->ns, it);
 				// drop the reference taken by sdb_ns or sdb_ns_set
@@ -201,7 +201,7 @@ SDB_API bool sdb_ns_set(Sdb *s, const char *name, Sdb *r) {
 	if (!s || !r || !name) {
 		return false;
 	}
-	ls_foreach_cast (s->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 		if (ns->hash == hash) {
 			if (ns->sdb == r) {
 				return false;
@@ -239,7 +239,7 @@ SDB_API Sdb *sdb_ns(Sdb *s, const char *name, int create) {
 		return NULL;
 	}
 	hash = sdb_hash (name);
-	ls_foreach_cast (s->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 		if (ns->hash == hash) {
 			return ns->sdb;
 		}
@@ -273,7 +273,7 @@ SDB_API Sdb *sdb_ns_path(Sdb *s, const char *path, int create) {
 		s = sdb_ns (s, ptr, create);
 		if (!s) break;
 		if (slash)
-			ptr = slash+1;
+			ptr = slash + 1;
 	} while (slash);
 	sdb_gh_free (str);
 	return s;
@@ -283,7 +283,7 @@ static bool ns_sync(Sdb *s, SdbList *list) {
 	SdbNs *ns;
 	SdbListIter *it;
 	bool ret = true;
-	ls_foreach_cast (s->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 		if (in_list (list, ns)) {
 			continue;
 		}

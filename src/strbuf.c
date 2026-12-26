@@ -6,11 +6,11 @@
 #include <string.h>
 #include "sdb_private.h"
 
-SDB_API StrBuf* strbuf_new(void) {
-	return (StrBuf*) sdb_gh_calloc (sizeof (StrBuf), 1);
+SDB_API StrBuf *strbuf_new(void) {
+	return (StrBuf *)sdb_gh_calloc (sizeof (StrBuf), 1);
 }
 
-SDB_API StrBuf* strbuf_append(StrBuf *sb, const char *str, const int nl) {
+SDB_API StrBuf *strbuf_append(StrBuf *sb, const char *str, const int nl) {
 	if (!sb || !str || nl < 0) {
 		return sb;
 	}
@@ -38,11 +38,11 @@ SDB_API StrBuf* strbuf_append(StrBuf *sb, const char *str, const int nl) {
 	return sb;
 }
 
-SDB_API StrBuf* strbuf_appendf(StrBuf *sb, const int nl, const char *fmt, ...) {
+SDB_API StrBuf *strbuf_appendf(StrBuf *sb, const int nl, const char *fmt, ...) {
 	if (!sb || !fmt) {
 		return sb;
 	}
-	
+
 	va_list ap;
 	va_start (ap, fmt);
 	char *str = sdb_vstrdupf (fmt, ap);
@@ -55,7 +55,7 @@ SDB_API StrBuf* strbuf_appendf(StrBuf *sb, const int nl, const char *fmt, ...) {
 	return ret;
 }
 
-SDB_API char* strbuf_drain(StrBuf *sb) {
+SDB_API char *strbuf_drain(StrBuf *sb) {
 	if (!sb) {
 		return NULL;
 	}
@@ -71,7 +71,7 @@ SDB_API char* strbuf_drain(StrBuf *sb) {
 	return buf;
 }
 
-SDB_API StrBuf* strbuf_free(StrBuf *sb) {
+SDB_API StrBuf *strbuf_free(StrBuf *sb) {
 	if (sb) {
 		sdb_gh_free (sb->buf);
 		sdb_gh_free (sb);

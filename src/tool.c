@@ -26,7 +26,7 @@
 #endif
 
 static char *get_name(const char *name) {
-	const char *l = name + strlen(name) - 1;
+	const char *l = name + strlen (name) - 1;
 	while (*l && l > name) {
 		if (*l == '/') {
 			name = l + 1;
@@ -34,7 +34,7 @@ static char *get_name(const char *name) {
 		}
 		l--;
 	}
-	char *n = sdb_strdup(name);
+	char *n = sdb_strdup (name);
 	char *v, *d = n;
 	for (v = n; *v; v++) {
 		if (*v == '.') {
@@ -47,7 +47,7 @@ static char *get_name(const char *name) {
 }
 
 static char *get_cname(const char *name) {
-	const char *l = name + strlen(name) - 1;
+	const char *l = name + strlen (name) - 1;
 	while (*l && l > name) {
 		if (*l == '/') {
 			name = l + 1;
@@ -55,7 +55,7 @@ static char *get_cname(const char *name) {
 		}
 		l--;
 	}
-	char *n = sdb_strdup(name);
+	char *n = sdb_strdup (name);
 	char *v, *d = n;
 	for (v = n; *v; v++) {
 		if (*v == '/' || *v == '-') {
@@ -72,7 +72,7 @@ static char *get_cname(const char *name) {
 }
 
 static char *escape(const char *b, int ch) {
-	char *a = (char *)sdb_gh_calloc((1 + strlen(b)), 4);
+	char *a = (char *)sdb_gh_calloc ((1 + strlen (b)), 4);
 	if (!a) {
 		return NULL;
 	}
@@ -81,30 +81,30 @@ static char *escape(const char *b, int ch) {
 		if (*b == ch) {
 			*c++ = '_';
 		} else switch (*b) {
-		case '"':
-			*c++ = '\\';
-			*c++ = '"';
-			break;
-		case '\\':
-			*c++ = '\\';
-			*c++ = '\\';
-			break;
-		case '\r':
-			*c++ = '\\';
-			*c++ = 'r';
-			break;
-		case '\n':
-			*c++ = '\\';
-			*c++ = 'n';
-			break;
-		case '\t':
-			*c++ = '\\';
-			*c++ = 't';
-			break;
-		default:
-			*c++ = *b;
-			break;
-		}
+			case '"':
+				*c++ = '\\';
+				*c++ = '"';
+				break;
+			case '\\':
+				*c++ = '\\';
+				*c++ = '\\';
+				break;
+			case '\r':
+				*c++ = '\\';
+				*c++ = 'r';
+				break;
+			case '\n':
+				*c++ = '\\';
+				*c++ = 'n';
+				break;
+			case '\t':
+				*c++ = '\\';
+				*c++ = 't';
+				break;
+			default:
+				*c++ = *b;
+				break;
+			}
 		b++;
 	}
 	return a;
@@ -161,7 +161,7 @@ static bool dothec(const char *file_txt, const char *file_gperf, const char *fil
 	}
 	// Iterate and collect all key-value pairs in the string buffer
 	l = sdb_foreach_list (db, true);
-	ls_foreach_cast (l, it, SdbKv*, kv) {
+	ls_foreach_cast (l, it, SdbKv *, kv) {
 		const char *k = sdbkv_key (kv);
 		const char *v = sdbkv_value (kv);
 
@@ -209,16 +209,16 @@ static bool dothec(const char *file_txt, const char *file_gperf, const char *fil
 	}
 
 	// Write the complete content to file
-	f = fopen(file_gperf, "wb");
+	f = fopen (file_gperf, "wb");
 	if (!f) {
 		fprintf (stderr, "Failed to open file %s for writing\n", file_gperf);
 		sdb_gh_free (content);
 		content = NULL;
 		goto fail;
 	}
-	content_len = strlen(content);
-	written = fwrite(content, 1, content_len, f);
-	fclose(f);
+	content_len = strlen (content);
+	written = fwrite (content, 1, content_len, f);
+	fclose (f);
 	if (written != content_len) {
 		fprintf (stderr, "Failed to write to file %s\n", file_gperf);
 		sdb_gh_free (content);
@@ -228,11 +228,11 @@ static bool dothec(const char *file_txt, const char *file_gperf, const char *fil
 	sdb_gh_free (content);
 	content = NULL;
 
-	D fprintf (stdout, "SDBTOOL gperf=%s\n", file_gperf);
+	D fprintf(stdout, "SDBTOOL gperf=%s\n", file_gperf);
 	if (compile_gperf) {
 		char cmd[1024];
 		snprintf (cmd, sizeof (cmd), "gperf -aclEDCIG --null-strings -H sdb_hash_c_%s"
-				" -N sdb_get_c_%s -t %s > %s", cname, cname, file_gperf, file_c);
+			" -N sdb_get_c_%s -t %s > %s", cname, cname, file_gperf, file_c);
 		fprintf (stdout, "Generating C file from gperf: %s\n", file_c);
 		fprintf (stderr, "system: %s\n", cmd);
 #if HAVE_SYSTEM
@@ -266,7 +266,7 @@ static void mirror_sdb(Sdb *db) {
 	SdbList *l = sdb_foreach_list (db, true);
 	SdbListIter *it;
 	SdbKv *kv;
-	ls_foreach_cast (l, it, SdbKv*, kv) {
+	ls_foreach_cast (l, it, SdbKv *, kv) {
 		const char *k = sdbkv_key (kv);
 		const char *v = sdbkv_value (kv);
 
@@ -311,7 +311,7 @@ static bool dothesdb(const char *file_txt, const char *file_sdb, bool mirror_mod
 		sdb_free (db);
 		return false;
 	}
-	D fprintf (stderr, "maked %s\n", file_sdb);
+	D fprintf(stderr, "maked %s\n", file_sdb);
 	if (mirror_mode) {
 		mirror_sdb (db);
 	}
@@ -325,15 +325,15 @@ static bool dothesdb(const char *file_txt, const char *file_sdb, bool mirror_mod
 
 static bool file_exists(const char *path) {
 	struct stat st;
-	return stat(path, &st) == 0;
+	return stat (path, &st) == 0;
 }
 
 static bool is_newer(const char *path_a, const char *path_b) {
 	struct stat sta, stb;
-	if (stat(path_a, &sta) != 0) {
+	if (stat (path_a, &sta) != 0) {
 		return false;
 	}
-	if (stat(path_b, &stb) != 0) {
+	if (stat (path_b, &stb) != 0) {
 		return true;
 	}
 	return sta.st_mtime > stb.st_mtime;
@@ -345,19 +345,19 @@ static bool dothething(const char *basedir, const char *file_txt, bool mirror_mo
 	if (!file_sdb) {
 		return false;
 	}
-	file_sdb [strlen (file_txt) - 4] = 0;
+	file_sdb[strlen (file_txt) - 4] = 0;
 	// If output directory is specified, prepend it to output filenames
 	char *out_file_sdb = NULL;
 	if (output_dir) {
 		if (!sdb_file_mkdir (output_dir)) {
 			fprintf (stderr, "Failed to create output directory: %s\n", output_dir);
 		}
-		size_t len = strlen(output_dir) + strlen(file_sdb) + 2; // +2 for '/' and null terminator
-		out_file_sdb = (char *)sdb_gh_malloc(len);
+		size_t len = strlen (output_dir) + strlen (file_sdb) + 2; // +2 for '/' and null terminator
+		out_file_sdb = (char *)sdb_gh_malloc (len);
 		if (out_file_sdb) {
-			snprintf(out_file_sdb, len, "%s/%s", output_dir, file_sdb);
+			snprintf (out_file_sdb, len, "%s/%s", output_dir, file_sdb);
 			// Use the path with output directory for output files
-			sdb_gh_free(file_sdb);
+			sdb_gh_free (file_sdb);
 			file_sdb = out_file_sdb;
 		}
 	}
@@ -372,35 +372,35 @@ static bool dothething(const char *basedir, const char *file_txt, bool mirror_mo
 		strcpy (file_c + len_c - 3, "c");
 	}
 
-	char *file_gperf = sdb_strdup(file_c);
+	char *file_gperf = sdb_strdup (file_c);
 	if (!file_gperf) {
-		sdb_gh_free(file_c);
-		sdb_gh_free(file_sdb);
+		sdb_gh_free (file_c);
+		sdb_gh_free (file_sdb);
 		return false;
 	}
 	bool ret = true;
 	const char *file_ref = compile_gperf? file_c: file_gperf;
-	if (!file_exists(file_ref) || is_newer(file_txt, file_ref)) {
-		D fprintf (stdout, "newer %s\n", file_c);
+	if (!file_exists (file_ref) || is_newer (file_txt, file_ref)) {
+		D fprintf(stdout, "newer %s\n", file_c);
 		ret &= dothec (file_txt, file_gperf, file_c, compile_gperf, mirror_mode);
 	}
-	if (!file_exists(file_sdb) || is_newer(file_txt, file_sdb)) {
-		D fprintf (stdout, "newer %s\n", file_sdb);
+	if (!file_exists (file_sdb) || is_newer (file_txt, file_sdb)) {
+		D fprintf(stdout, "newer %s\n", file_sdb);
 		ret &= dothesdb (file_txt, file_sdb, mirror_mode);
 	}
-	sdb_gh_free(file_c);
-	sdb_gh_free(file_gperf);
-	sdb_gh_free(file_sdb);
+	sdb_gh_free (file_c);
+	sdb_gh_free (file_gperf);
+	sdb_gh_free (file_sdb);
 	return ret;
 }
 
 SDB_API bool sdb_tool(const char *path, bool mirror_mode) {
 	if (!path) {
-		fprintf(stderr, "Usage: sdb -r [path]\n");
+		fprintf (stderr, "Usage: sdb -r [path]\n");
 		return false;
 	}
 	// Check for output directory environment variable
-	const char *output_dir = getenv("SDB_OUTPUT_DIR");
+	const char *output_dir = getenv ("SDB_OUTPUT_DIR");
 	fprintf (stderr, "SDBTOOL (mirror=%d) from=%s to=%s\n", mirror_mode, path, output_dir? output_dir: path);
 	bool success = true;
 
@@ -408,11 +408,11 @@ SDB_API bool sdb_tool(const char *path, bool mirror_mode) {
 	/* Windows implementation using FindFirstFile */
 	char cwd[1024];
 	if (getcwd (cwd, sizeof (cwd)) == NULL) {
-		fprintf(stderr, "Failed to get current directory\n");
+		fprintf (stderr, "Failed to get current directory\n");
 		return false;
 	}
-	if (chdir(path) != 0) {
-		fprintf(stderr, "Cannot chdir to %s\n", path);
+	if (chdir (path) != 0) {
+		fprintf (stderr, "Cannot chdir to %s\n", path);
 		return false;
 	}
 	WIN32_FIND_DATAA findData;
@@ -430,13 +430,13 @@ SDB_API bool sdb_tool(const char *path, bool mirror_mode) {
 			size_t len = strlen (file);
 			if (len > 8 && strcmp (file + len - 8, ".sdb.txt") == 0) {
 				// If in mirror mode, process the file contents with the mirror transformation
-				success &= dothething(path, file, mirror_mode, output_dir);
+				success &= dothething (path, file, mirror_mode, output_dir);
 			}
 		} while (FindNextFileA (hFind, &findData));
 		FindClose (hFind);
 	}
 	if (chdir (cwd) != 0) {
-		fprintf(stderr, "Warning: Failed to return to original directory\n");
+		fprintf (stderr, "Warning: Failed to return to original directory\n");
 	}
 #else
 	DIR *dir = opendir (path);
@@ -472,7 +472,7 @@ SDB_API bool sdb_tool(const char *path, bool mirror_mode) {
 
 	// Return to original directory
 	if (chdir (cwd) != 0) {
-		fprintf(stderr, "Warning: Failed to return to original directory\n");
+		fprintf (stderr, "Warning: Failed to return to original directory\n");
 	}
 
 	closedir (dir);

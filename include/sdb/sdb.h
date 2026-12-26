@@ -38,8 +38,8 @@ extern "C" {
 #endif
 
 #if defined(__GNUC__)
-#define SDB_LIKELY(x) __builtin_expect((size_t)(x),1)
-#define SDB_UNLIKELY(x) __builtin_expect((size_t)(x),0)
+#define SDB_LIKELY(x) __builtin_expect ((size_t) (x), 1)
+#define SDB_UNLIKELY(x) __builtin_expect ((size_t) (x), 0)
 #define SDB_INLINE __attribute__((always_inline))
 #else
 #define SDB_LIKELY(x) (x)
@@ -49,7 +49,7 @@ extern "C" {
 
 /* printf format check attributes */
 #if defined(__clang__) || defined(__GNUC__)
-#define SDB_PRINTF_CHECK(fmt, dots) __attribute__ ((format (printf, fmt, dots)))
+#define SDB_PRINTF_CHECK(fmt, dots) __attribute__((format(printf, fmt, dots)))
 #else
 #define SDB_PRINTF_CHECK(fmt, dots)
 #endif
@@ -64,7 +64,7 @@ extern "C" {
 #ifndef _MSC_VER
 extern __attribute__((dllimport)) void *__cdecl _aligned_malloc(size_t, size_t);
 extern __attribute__((dllimport)) void __cdecl _aligned_free(void *memblock);
-extern char *strdup (const char *);
+extern char *strdup(const char *);
 #else
 #include <process.h>
 #include <windows.h>
@@ -88,9 +88,9 @@ extern char *strdup (const char *);
 
 #define SDB_OPTION_NONE 0
 #define SDB_OPTION_ALL 0xff
-#define SDB_OPTION_SYNC    (1 << 0)
+#define SDB_OPTION_SYNC (1 << 0)
 #define SDB_OPTION_NOSTAMP (1 << 1)
-#define SDB_OPTION_FS      (1 << 2)
+#define SDB_OPTION_FS (1 << 2)
 #define SDB_OPTION_JOURNAL (1 << 3)
 
 #define SDB_LIST_UNSORTED 0
@@ -103,9 +103,9 @@ extern char *strdup (const char *);
 typedef int (*GperfForeachCallback)(void *user, const char *k, const char *v);
 typedef struct sdb_gperf_t {
 	const char *name;
-	const char *(*get)(const char *k);
-	unsigned int *(*hash)(const char *k);
-	bool (*foreach)(GperfForeachCallback cb, void *user);
+	const char *(*get) (const char *k);
+	unsigned int *(*hash) (const char *k);
+	bool (*foreach) (GperfForeachCallback cb, void *user);
 } SdbGperf;
 
 typedef struct sdb_t {
@@ -142,50 +142,50 @@ typedef struct sdb_ns_t {
 	Sdb *sdb;
 } SdbNs;
 
-SDB_API Sdb* sdb_new0(void);
-SDB_API Sdb* sdb_new(const char *path, const char *file, int lock);
+SDB_API Sdb *sdb_new0(void);
+SDB_API Sdb *sdb_new(const char *path, const char *file, int lock);
 
 SDB_API int sdb_open(Sdb *s, const char *file);
 SDB_API int sdb_open_gperf(Sdb *s, SdbGperf *g);
 SDB_API void sdb_close(Sdb *s);
 
 SDB_API void sdb_config(Sdb *s, int options);
-SDB_API bool sdb_free(Sdb* s);
-SDB_API void sdb_file(Sdb* s, const char *dir);
-SDB_API bool sdb_merge(Sdb* d, Sdb *s);
-SDB_API int sdb_count(Sdb* s);
-SDB_API void sdb_reset(Sdb* s);
-SDB_API void sdb_setup(Sdb* s, int options);
-SDB_API void sdb_drain(Sdb*, Sdb*);
+SDB_API bool sdb_free(Sdb *s);
+SDB_API void sdb_file(Sdb *s, const char *dir);
+SDB_API bool sdb_merge(Sdb *d, Sdb *s);
+SDB_API int sdb_count(Sdb *s);
+SDB_API void sdb_reset(Sdb *s);
+SDB_API void sdb_setup(Sdb *s, int options);
+SDB_API void sdb_drain(Sdb *, Sdb *);
 
 // Copy everything, including namespaces, from src to dst
 SDB_API void sdb_copy(Sdb *src, Sdb *dst);
 
 SDB_API bool sdb_stats(Sdb *s, ut32 *disk, ut32 *mem);
-SDB_API bool sdb_dump_hasnext (Sdb* s);
+SDB_API bool sdb_dump_hasnext(Sdb *s);
 
 typedef bool (*SdbForeachCallback)(void *user, const char *k, const char *v);
-SDB_API bool sdb_foreach(Sdb* s, SdbForeachCallback cb, void *user);
-SDB_API SdbList *sdb_foreach_list(Sdb* s, bool sorted);
-SDB_API SdbList *sdb_foreach_list_filter(Sdb* s, SdbForeachCallback filter, bool sorted);
-SDB_API SdbList *sdb_foreach_match(Sdb* s, const char *expr, bool sorted);
+SDB_API bool sdb_foreach(Sdb *s, SdbForeachCallback cb, void *user);
+SDB_API SdbList *sdb_foreach_list(Sdb *s, bool sorted);
+SDB_API SdbList *sdb_foreach_list_filter(Sdb *s, SdbForeachCallback filter, bool sorted);
+SDB_API SdbList *sdb_foreach_match(Sdb *s, const char *expr, bool sorted);
 
 SDB_API int sdb_main(int argc, const char **argv);
-SDB_API bool sdb_query(Sdb* s, const char *cmd);
-SDB_API bool sdb_queryf(Sdb* s, const char *fmt, ...) SDB_PRINTF_CHECK(2, 3);
+SDB_API bool sdb_query(Sdb *s, const char *cmd);
+SDB_API bool sdb_queryf(Sdb *s, const char *fmt, ...) SDB_PRINTF_CHECK(2, 3);
 SDB_API bool sdb_query_lines(Sdb *s, const char *cmd);
-SDB_API char *sdb_querys(Sdb* s, char *buf, size_t len, const char *cmd);
-SDB_API char *sdb_querysf(Sdb* s, char *buf, size_t buflen, const char *fmt, ...) SDB_PRINTF_CHECK(4, 5);
-SDB_API bool sdb_query_file(Sdb *s, const char* file);
-SDB_API bool sdb_exists(Sdb*, const char *key);
-SDB_API bool sdb_existsf(Sdb*, const char *fmt, ...) SDB_PRINTF_CHECK(2, 3);
-SDB_API bool sdb_unset(Sdb*, const char *key, ut32 cas);
-SDB_API bool sdb_unsetf(Sdb* s, ut32 cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
-SDB_API bool sdb_nunset(Sdb*, ut64 nkey, ut32 cas);
-SDB_API bool sdb_rename(Sdb*, const char *oldkey, const char *newkey, ut32 cas);
-SDB_API int sdb_rename_prefix(Sdb*, const char *oldprefix, const char *newprefix);
+SDB_API char *sdb_querys(Sdb *s, char *buf, size_t len, const char *cmd);
+SDB_API char *sdb_querysf(Sdb *s, char *buf, size_t buflen, const char *fmt, ...) SDB_PRINTF_CHECK(4, 5);
+SDB_API bool sdb_query_file(Sdb *s, const char *file);
+SDB_API bool sdb_exists(Sdb *, const char *key);
+SDB_API bool sdb_existsf(Sdb *, const char *fmt, ...) SDB_PRINTF_CHECK(2, 3);
+SDB_API bool sdb_unset(Sdb *, const char *key, ut32 cas);
+SDB_API bool sdb_unsetf(Sdb *s, ut32 cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
+SDB_API bool sdb_nunset(Sdb *, ut64 nkey, ut32 cas);
+SDB_API bool sdb_rename(Sdb *, const char *oldkey, const char *newkey, ut32 cas);
+SDB_API int sdb_rename_prefix(Sdb *, const char *oldprefix, const char *newprefix);
 SDB_API int sdb_unset_like(Sdb *s, const char *k);
-SDB_API char** sdb_like(Sdb *s, const char *k, const char *v, SdbForeachCallback cb);
+SDB_API char **sdb_like(Sdb *s, const char *k, const char *v, SdbForeachCallback cb);
 
 // StrBuf API
 typedef struct {
@@ -194,11 +194,11 @@ typedef struct {
 	int size;
 } StrBuf;
 
-SDB_API StrBuf* strbuf_new(void);
-SDB_API StrBuf* strbuf_append(StrBuf *sb, const char *str, const int nl);
-SDB_API StrBuf* strbuf_appendf(StrBuf *sb, const int nl, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
-SDB_API char* strbuf_drain(StrBuf *sb);
-SDB_API StrBuf* strbuf_free(StrBuf *sb);
+SDB_API StrBuf *strbuf_new(void);
+SDB_API StrBuf *strbuf_append(StrBuf *sb, const char *str, const int nl);
+SDB_API StrBuf *strbuf_appendf(StrBuf *sb, const int nl, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
+SDB_API char *strbuf_drain(StrBuf *sb);
+SDB_API StrBuf *strbuf_free(StrBuf *sb);
 
 // cgen wip
 SDB_API char *sdb_cgen_header(const char *cname, bool textmode);
@@ -222,58 +222,58 @@ typedef void (*SdbDiffCallback)(const SdbDiff *diff, void *user);
 SDB_API bool sdb_diff(Sdb *a, Sdb *b, SdbDiffCallback cb, void *cb_user);
 
 // Gets a pointer to the value associated with `key`.
-SDB_API char *sdb_get(Sdb*, const char *key, ut32 *cas);
-SDB_API char *sdb_getf(Sdb*, ut32 *cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
-SDB_API char *sdb_nget(Sdb*, ut64 nkey, ut32 *cas);
+SDB_API char *sdb_get(Sdb *, const char *key, ut32 *cas);
+SDB_API char *sdb_getf(Sdb *, ut32 *cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
+SDB_API char *sdb_nget(Sdb *, ut64 nkey, ut32 *cas);
 
 // Gets a pointer to the value associated with `key` and returns in `vlen` the
 // length of the value string.
-SDB_API char *sdb_get_len(Sdb*, const char *key, int *vlen, ut32 *cas);
+SDB_API char *sdb_get_len(Sdb *, const char *key, int *vlen, ut32 *cas);
 
 // Gets a const pointer to the value associated with `key`
-SDB_API const char *sdb_const_get(Sdb*, const char *key, ut32 *cas);
-SDB_API const char *sdb_const_getf(Sdb*, ut32 *cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
+SDB_API const char *sdb_const_get(Sdb *, const char *key, ut32 *cas);
+SDB_API const char *sdb_const_getf(Sdb *, ut32 *cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
 
 // Gets a const pointer to the value associated with `key` and returns in
 // `vlen` the length of the value string.
-SDB_API const char *sdb_const_get_len(Sdb* s, const char *key, int *vlen, ut32 *cas);
+SDB_API const char *sdb_const_get_len(Sdb *s, const char *key, int *vlen, ut32 *cas);
 // Write APIs return true when the operation succeeded; pass a nonzero cas
 // (obtained from a get) to fail the write if the key changed in between.
-SDB_API bool sdb_set(Sdb*, const char *key, const char *data, ut32 cas);
-SDB_API bool sdb_setf(Sdb*, const char *data, ut32 cas, const char *fmt, ...) SDB_PRINTF_CHECK(4, 5);
-SDB_API bool sdb_nset(Sdb*, ut64 nkey, const char *data, ut32 cas);
+SDB_API bool sdb_set(Sdb *, const char *key, const char *data, ut32 cas);
+SDB_API bool sdb_setf(Sdb *, const char *data, ut32 cas, const char *fmt, ...) SDB_PRINTF_CHECK(4, 5);
+SDB_API bool sdb_nset(Sdb *, ut64 nkey, const char *data, ut32 cas);
 SDB_API ut64 sdb_num_nget(Sdb *s, ut64 nkey, ut32 *cas);
-SDB_API bool sdb_num_nset(Sdb* s, ut64 nkey, ut64 nval, ut32 cas);
-SDB_API bool sdb_set_owned(Sdb* s, const char *key, char *val, ut32 cas);
+SDB_API bool sdb_num_nset(Sdb *s, ut64 nkey, ut64 nval, ut32 cas);
+SDB_API bool sdb_set_owned(Sdb *s, const char *key, char *val, ut32 cas);
 SDB_API bool sdb_concat(Sdb *s, const char *key, const char *value, ut32 cas);
 SDB_API bool sdb_uncat(Sdb *s, const char *key, const char *value, ut32 cas);
-SDB_API bool sdb_add(Sdb* s, const char *key, const char *val, ut32 cas);
-SDB_API bool sdb_nadd(Sdb* s, ut64 nkey, const char *val, ut32 cas);
-SDB_API bool sdb_sync(Sdb*);
+SDB_API bool sdb_add(Sdb *s, const char *key, const char *val, ut32 cas);
+SDB_API bool sdb_nadd(Sdb *s, ut64 nkey, const char *val, ut32 cas);
+SDB_API bool sdb_sync(Sdb *);
 SDB_API void sdbkv_free(SdbKv *kv);
 
 /* num.c */
-SDB_API bool sdb_num_exists(Sdb*, const char *key);
-SDB_API int  sdb_num_base(const char *s);
-SDB_API ut64 sdb_num_get(Sdb* s, const char *key, ut32 *cas);
-SDB_API ut64 sdb_num_getf(Sdb* s, ut32 *cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
-SDB_API bool  sdb_num_set(Sdb* s, const char *key, ut64 v, ut32 cas);
-SDB_API bool  sdb_num_setf(Sdb* s, ut64 v, ut32 cas, const char *fmt, ...) SDB_PRINTF_CHECK(4, 5);
-SDB_API bool  sdb_num_add(Sdb *s, const char *key, ut64 v, ut32 cas);
-SDB_API ut64 sdb_num_inc(Sdb* s, const char *key, ut64 n, ut32 cas);
-SDB_API ut64 sdb_num_dec(Sdb* s, const char *key, ut64 n, ut32 cas);
-SDB_API bool  sdb_num_min(Sdb* s, const char *key, ut64 v, ut32 cas);
-SDB_API bool  sdb_num_max(Sdb* s, const char *key, ut64 v, ut32 cas);
+SDB_API bool sdb_num_exists(Sdb *, const char *key);
+SDB_API int sdb_num_base(const char *s);
+SDB_API ut64 sdb_num_get(Sdb *s, const char *key, ut32 *cas);
+SDB_API ut64 sdb_num_getf(Sdb *s, ut32 *cas, const char *fmt, ...) SDB_PRINTF_CHECK(3, 4);
+SDB_API bool sdb_num_set(Sdb *s, const char *key, ut64 v, ut32 cas);
+SDB_API bool sdb_num_setf(Sdb *s, ut64 v, ut32 cas, const char *fmt, ...) SDB_PRINTF_CHECK(4, 5);
+SDB_API bool sdb_num_add(Sdb *s, const char *key, ut64 v, ut32 cas);
+SDB_API ut64 sdb_num_inc(Sdb *s, const char *key, ut64 n, ut32 cas);
+SDB_API ut64 sdb_num_dec(Sdb *s, const char *key, ut64 n, ut32 cas);
+SDB_API bool sdb_num_min(Sdb *s, const char *key, ut64 v, ut32 cas);
+SDB_API bool sdb_num_max(Sdb *s, const char *key, ut64 v, ut32 cas);
 
 /* ptr */
 SDB_API bool sdb_ptr_set(Sdb *db, const char *key, void *p, ut32 cas);
-SDB_API void* sdb_ptr_get(Sdb *db, const char *key, ut32 *cas);
+SDB_API void *sdb_ptr_get(Sdb *db, const char *key, ut32 *cas);
 
 /* create db */
-SDB_API bool sdb_disk_create(Sdb* s);
-SDB_API bool sdb_disk_insert(Sdb* s, const char *key, const char *val);
-SDB_API bool sdb_disk_finish(Sdb* s);
-SDB_API bool sdb_disk_unlink(Sdb* s);
+SDB_API bool sdb_disk_create(Sdb *s);
+SDB_API bool sdb_disk_insert(Sdb *s, const char *key, const char *val);
+SDB_API bool sdb_disk_finish(Sdb *s);
+SDB_API bool sdb_disk_unlink(Sdb *s);
 
 /* plaintext sdb files */
 SDB_API bool sdb_text_save_fd(Sdb *s, int fd, bool sort);
@@ -283,9 +283,9 @@ SDB_API bool sdb_text_load(Sdb *s, const char *file);
 SDB_API bool sdb_text_check(Sdb *s, const char *file);
 
 /* iterate */
-SDB_API void sdb_dump_begin(Sdb* s);
-SDB_API SdbKv *sdb_dump_next(Sdb* s);
-SDB_API bool sdb_dump_dupnext(Sdb* s, char *key, char **value, int *_vlen);
+SDB_API void sdb_dump_begin(Sdb *s);
+SDB_API SdbKv *sdb_dump_next(Sdb *s);
+SDB_API bool sdb_dump_dupnext(Sdb *s, char *key, char **value, int *_vlen);
 
 /* journaling */
 SDB_API bool sdb_journal_close(Sdb *s);
@@ -298,18 +298,18 @@ SDB_API bool sdb_journal_unlink(Sdb *s);
 /* numeric */
 SDB_API char *sdb_itoa(ut64 n, int base, char *s, int slen);
 SDB_API char *sdb_itoas(ut64 n, int base);
-SDB_API ut64  sdb_atoi(const char *s);
+SDB_API ut64 sdb_atoi(const char *s);
 
 /* locking */
 SDB_API bool sdb_lock(const char *s);
 SDB_API bool sdb_lock_file(const char *f, char *buf, size_t buf_size);
 SDB_API void sdb_unlock(const char *s);
-SDB_API bool sdb_unlink(Sdb* s);
+SDB_API bool sdb_unlink(Sdb *s);
 SDB_API bool sdb_lock_wait(const char *s UNUSED);
 
 /* expiration */
-SDB_API bool sdb_expire_set(Sdb* s, const char *key, ut64 expire, ut32 cas);
-SDB_API ut64 sdb_expire_get(Sdb* s, const char *key, ut32 *cas);
+SDB_API bool sdb_expire_set(Sdb *s, const char *key, ut64 expire, ut32 cas);
+SDB_API ut64 sdb_expire_get(Sdb *s, const char *key, ut32 *cas);
 SDB_API ut64 sdb_now(void);
 SDB_API ut64 sdb_unow(void);
 SDB_API ut8 sdb_hash_byte(const char *s);
@@ -351,15 +351,15 @@ SDB_INLINE static inline ut32 sdb_hash(const char *s) {
 /* json api */
 SDB_API int sdb_js0n(const unsigned char *js, RangstrType len, RangstrType *out);
 SDB_API bool sdb_isjson(const char *k);
-SDB_API char *sdb_json_get_str (const char *json, const char *path);
+SDB_API char *sdb_json_get_str(const char *json, const char *path);
 SDB_API bool sdb_json_get_bool(const char *json, const char *path);
 
-SDB_API char *sdb_json_get(Sdb* s, const char *key, const char *p, ut32 *cas);
-SDB_API bool sdb_json_set(Sdb* s, const char *k, const char *p, const char *v, ut32 cas);
-SDB_API int sdb_json_num_get(Sdb* s, const char *k, const char *p, ut32 *cas);
-SDB_API int sdb_json_num_set(Sdb* s, const char *k, const char *p, int v, ut32 cas);
-SDB_API int sdb_json_num_dec(Sdb* s, const char *k, const char *p, int n, ut32 cas);
-SDB_API int sdb_json_num_inc(Sdb* s, const char *k, const char *p, int n, ut32 cas);
+SDB_API char *sdb_json_get(Sdb *s, const char *key, const char *p, ut32 *cas);
+SDB_API bool sdb_json_set(Sdb *s, const char *k, const char *p, const char *v, ut32 cas);
+SDB_API int sdb_json_num_get(Sdb *s, const char *k, const char *p, ut32 *cas);
+SDB_API int sdb_json_num_set(Sdb *s, const char *k, const char *p, int v, ut32 cas);
+SDB_API int sdb_json_num_dec(Sdb *s, const char *k, const char *p, int n, ut32 cas);
+SDB_API int sdb_json_num_inc(Sdb *s, const char *k, const char *p, int n, ut32 cas);
 
 SDB_API char *sdb_json_indent(const char *s, const char *tab);
 SDB_API char *sdb_json_unindent(const char *s);
@@ -370,46 +370,46 @@ typedef struct {
 	size_t len;
 } SdbJsonString;
 
-SDB_API const char *sdb_json_format(SdbJsonString* s, const char *fmt, ...);
+SDB_API const char *sdb_json_format(SdbJsonString *s, const char *fmt, ...);
 #define sdb_json_format_free(x) free ((x)->buf)
 
 // namespace
-SDB_API Sdb* sdb_ns(Sdb *s, const char *name, int create);
+SDB_API Sdb *sdb_ns(Sdb *s, const char *name, int create);
 SDB_API Sdb *sdb_ns_path(Sdb *s, const char *path, int create);
-SDB_API void sdb_ns_init(Sdb* s);
-SDB_API void sdb_ns_free(Sdb* s);
-SDB_API void sdb_ns_reset(Sdb* s);
+SDB_API void sdb_ns_init(Sdb *s);
+SDB_API void sdb_ns_free(Sdb *s);
+SDB_API void sdb_ns_reset(Sdb *s);
 SDB_API void sdb_ns_lock(Sdb *s, int lock, int depth);
-SDB_API bool sdb_ns_sync(Sdb* s);
+SDB_API bool sdb_ns_sync(Sdb *s);
 SDB_API bool sdb_ns_set(Sdb *s, const char *name, Sdb *r);
 SDB_API bool sdb_ns_unset(Sdb *s, const char *name, Sdb *r);
 
 // array
-SDB_API bool sdb_array_contains(Sdb* s, const char *key, const char *val, ut32 *cas);
+SDB_API bool sdb_array_contains(Sdb *s, const char *key, const char *val, ut32 *cas);
 SDB_API bool sdb_array_contains_num(Sdb *s, const char *key, ut64 val, ut32 *cas);
 SDB_API int sdb_array_indexof(Sdb *s, const char *key, const char *val, ut32 cas);
-SDB_API bool sdb_array_set(Sdb* s, const char *key, int idx, const char *val, ut32 cas);
-SDB_API bool sdb_array_set_num(Sdb* s, const char *key, int idx, ut64 val, ut32 cas);
+SDB_API bool sdb_array_set(Sdb *s, const char *key, int idx, const char *val, ut32 cas);
+SDB_API bool sdb_array_set_num(Sdb *s, const char *key, int idx, ut64 val, ut32 cas);
 SDB_API bool sdb_array_append(Sdb *s, const char *key, const char *val, ut32 cas);
 SDB_API bool sdb_array_append_num(Sdb *s, const char *key, ut64 val, ut32 cas);
 SDB_API bool sdb_array_prepend(Sdb *s, const char *key, const char *val, ut32 cas);
 SDB_API bool sdb_array_prepend_num(Sdb *s, const char *key, ut64 val, ut32 cas);
-SDB_API char *sdb_array_get(Sdb* s, const char *key, int idx, ut32 *cas);
-SDB_API ut64 sdb_array_get_num(Sdb* s, const char *key, int idx, ut32 *cas);
+SDB_API char *sdb_array_get(Sdb *s, const char *key, int idx, ut32 *cas);
+SDB_API ut64 sdb_array_get_num(Sdb *s, const char *key, int idx, ut32 *cas);
 SDB_API int sdb_array_get_idx(Sdb *s, const char *key, const char *val, ut32 cas); // agetv
-SDB_API bool sdb_array_insert(Sdb* s, const char *key, int idx, const char *val, ut32 cas);
-SDB_API bool sdb_array_insert_num(Sdb* s, const char *key, int idx, ut64 val, ut32 cas);
-SDB_API bool sdb_array_unset(Sdb* s, const char *key, int n, ut32 cas); // leaves empty bucket
-SDB_API bool sdb_array_delete(Sdb* s, const char *key, int n, ut32 cas);
-SDB_API void sdb_array_sort(Sdb* s, const char *key, ut32 cas);
-SDB_API void sdb_array_sort_num(Sdb* s, const char *key, ut32 cas);
+SDB_API bool sdb_array_insert(Sdb *s, const char *key, int idx, const char *val, ut32 cas);
+SDB_API bool sdb_array_insert_num(Sdb *s, const char *key, int idx, ut64 val, ut32 cas);
+SDB_API bool sdb_array_unset(Sdb *s, const char *key, int n, ut32 cas); // leaves empty bucket
+SDB_API bool sdb_array_delete(Sdb *s, const char *key, int n, ut32 cas);
+SDB_API void sdb_array_sort(Sdb *s, const char *key, ut32 cas);
+SDB_API void sdb_array_sort_num(Sdb *s, const char *key, ut32 cas);
 // set
 
 // Adds string `val` at the end of array `key`.
-SDB_API bool sdb_array_add(Sdb* s, const char *key, const char *val, ut32 cas);
+SDB_API bool sdb_array_add(Sdb *s, const char *key, const char *val, ut32 cas);
 
 // Adds number `val` at the end of array `key`.
-SDB_API bool sdb_array_add_num(Sdb* s, const char *key, ut64 val, ut32 cas);
+SDB_API bool sdb_array_add_num(Sdb *s, const char *key, ut64 val, ut32 cas);
 
 // Adds string `val` in the sorted array `key`.
 SDB_API bool sdb_array_add_sorted(Sdb *s, const char *key, const char *val, ut32 cas);
@@ -421,17 +421,17 @@ SDB_API bool sdb_array_add_sorted_num(Sdb *s, const char *key, ut64 val, ut32 ca
 SDB_API bool sdb_array_remove(Sdb *s, const char *key, const char *val, ut32 cas);
 
 // Removes the number `val` from the array `key`.
-SDB_API bool sdb_array_remove_num(Sdb* s, const char *key, ut64 val, ut32 cas);
+SDB_API bool sdb_array_remove_num(Sdb *s, const char *key, ut64 val, ut32 cas);
 
 // helpers
 SDB_API char *sdb_anext(char *str, char **next);
 SDB_API const char *sdb_const_anext(const char *str);
 SDB_API int sdb_alen(const char *str);
 SDB_API int sdb_alen_ignore_empty(const char *str);
-SDB_API int sdb_array_size(Sdb* s, const char *key);
-SDB_API int sdb_array_length(Sdb* s, const char *key);
+SDB_API int sdb_array_size(Sdb *s, const char *key);
+SDB_API int sdb_array_length(Sdb *s, const char *key);
 
-int sdb_array_list(Sdb* s, const char *key);
+int sdb_array_list(Sdb *s, const char *key);
 
 // Adds the string `val` to the start of array `key`.
 SDB_API bool sdb_array_push(Sdb *s, const char *key, const char *val, ut32 cas);
@@ -451,8 +451,8 @@ SDB_API char *sdb_array_pop_tail(Sdb *s, const char *key, ut32 *cas);
 
 typedef void (*SdbHook)(Sdb *s, void *user, const char *k, const char *v);
 
-SDB_API bool sdb_hook(Sdb* s, SdbHook cb, void* user);
-SDB_API bool sdb_unhook(Sdb* s, SdbHook h);
+SDB_API bool sdb_hook(Sdb *s, SdbHook cb, void *user);
+SDB_API bool sdb_unhook(Sdb *s, SdbHook h);
 SDB_API int sdb_hook_call(Sdb *s, const char *k, const char *v);
 SDB_API void sdb_hook_free(Sdb *s);
 /* Util.c */
@@ -487,8 +487,8 @@ SDB_API int sdb_fmt_init(void *p, const char *fmt);
 SDB_API void sdb_fmt_free(void *p, const char *fmt);
 SDB_API int sdb_fmt_tobin(const char *_str, const char *fmt, void *stru);
 SDB_API char *sdb_fmt_tostr(void *stru, const char *fmt);
-SDB_API char** sdb_fmt_array(const char *list);
-SDB_API ut64* sdb_fmt_array_num(const char *list);
+SDB_API char **sdb_fmt_array(const char *list);
+SDB_API ut64 *sdb_fmt_array_num(const char *list);
 
 // tool.c
 SDB_API bool sdb_tool(const char *path, bool mirror_mode);

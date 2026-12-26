@@ -15,14 +15,14 @@
 
 struct timezone {
 	int tz_minuteswest; /* minutes W of Greenwich */
-	int tz_dsttime;     /* type of dst correction */
+	int tz_dsttime; /* type of dst correction */
 };
 
 /* FILETIME counts 100-ns intervals since 1601-01-01 (UTC); this is the
  * offset to the UNIX epoch (1970-01-01) expressed in microseconds. */
-#define FILETIME_1970_US    11644473600000000ULL   /* 1601 -> 1970, microseconds  */
+#define FILETIME_1970_US 11644473600000000ULL /* 1601 -> 1970, microseconds  */
 
-SDB_API int gettimeofday(struct timeval* p, struct timezone * tz) {
+SDB_API int gettimeofday(struct timeval *p, struct timezone *tz) {
 	//ULARGE_INTEGER ul; // As specified on MSDN.
 	ut64 ul = 0;
 	static bool tzflag = false;
@@ -37,10 +37,10 @@ SDB_API int gettimeofday(struct timeval* p, struct timezone * tz) {
 		ul |= ft.dwHighDateTime;
 		ul <<= 32;
 		ul |= ft.dwLowDateTime;
-		ul /= 10;                        /* 100-ns intervals -> microseconds  */
-		ul -= FILETIME_1970_US;          /* 1601 epoch -> UNIX 1970 epoch (µs)  */
-		p->tv_sec  = (long)(ul / 1000000LL);
-		p->tv_usec = (long)(ul % 1000000LL);
+		ul /= 10; /* 100-ns intervals -> microseconds  */
+		ul -= FILETIME_1970_US; /* 1601 epoch -> UNIX 1970 epoch (µs)  */
+		p->tv_sec = (long) (ul / 1000000LL);
+		p->tv_usec = (long) (ul % 1000000LL);
 	}
 	if (tz) {
 		if (!tzflag) {
@@ -91,7 +91,7 @@ SDB_API ut32 sdb_hash(const char *s) {
 
 SDB_API ut8 sdb_hash_byte(const char *s) {
 	const ut32 hash = sdb_hash_len (s, NULL);
-	const ut8 *h = (const ut8*)&hash;
+	const ut8 *h = (const ut8 *)&hash;
 	return h[0] ^ h[1] ^ h[2] ^ h[3];
 }
 
@@ -171,7 +171,7 @@ SDB_API ut64 sdb_atoi(const char *s) {
 		return 0LL;
 	}
 	ret = strtoull (s, &p, 0);
-	return p ? ret: 0LL;
+	return p? ret: 0LL;
 }
 
 // NOTE: Reuses memory. probably not bindings friendly..
@@ -223,7 +223,7 @@ SDB_API char *sdb_aslice(char *out, int from, int to) {
 		if (!end) {
 			end = str + strlen (str);
 		}
-		len = (size_t)(end - str);
+		len = (size_t) (end - str);
 		memmove (out, str, len);
 		out[len] = 0;
 		return out;
@@ -236,10 +236,10 @@ SDB_API char *sdb_aslice(char *out, int from, int to) {
 SDB_API int sdb_alen(const char *str) {
 	int len = 1;
 	const char *n, *p = str;
-	if (!p|| !*p) {
+	if (!p || !*p) {
 		return 0;
 	}
-	for (len = 0; ; len++) {
+	for (len = 0;; len++) {
 		n = strchr (p, SDB_RS);
 		if (!n) {
 			break;
@@ -258,7 +258,7 @@ SDB_API int sdb_alen_ignore_empty(const char *str) {
 	while (*p == SDB_RS) {
 		p++;
 	}
-	for (len = 0; ; ) {
+	for (len = 0;;) {
 		n = strchr (p, SDB_RS);
 		if (!n) {
 			break;
@@ -291,10 +291,10 @@ SDB_API char *sdb_anext(char *str, char **next) {
 
 SDB_API const char *sdb_const_anext(const char *str) {
 	const char *p = strchr (str, SDB_RS);
-	return p ? p + 1 : NULL;
+	return p? p + 1: NULL;
 }
 
-SDB_API ut64 sdb_now (void) {
+SDB_API ut64 sdb_now(void) {
 #if USE_MONOTONIC_CLOCK
 	struct timespec ts;
 	if (!clock_gettime (CLOCK_MONOTONIC, &ts)) {
@@ -309,7 +309,7 @@ SDB_API ut64 sdb_now (void) {
 	return 0LL;
 }
 
-SDB_API ut64 sdb_unow (void) {
+SDB_API ut64 sdb_unow(void) {
 	ut64 x = 0LL;
 #if USE_MONOTONIC_CLOCK
 	struct timespec ts;
@@ -319,8 +319,8 @@ SDB_API ut64 sdb_unow (void) {
 		x += ts.tv_nsec / 1000;
 	}
 #else
-        struct timeval now;
-        if (!gettimeofday (&now, NULL)) {
+	struct timeval now;
+	if (!gettimeofday (&now, NULL)) {
 		x = now.tv_sec;
 		x <<= 32;
 		x += now.tv_usec;
@@ -341,7 +341,7 @@ SDB_API int sdb_num_base(const char *s) {
 	if (!strncmp (s, "0x", 2)) {
 		return 16;
 	}
-	return (*s=='0' && s[1]) ? 8: 10;
+	return (*s == '0' && s[1])? 8: 10;
 }
 
 SDB_API const char *sdb_type(const char *k) {
@@ -364,7 +364,7 @@ SDB_API const char *sdb_type(const char *k) {
 }
 
 // TODO: check all the values
-SDB_API bool sdb_isjson (const char *k) {
+SDB_API bool sdb_isjson(const char *k) {
 	int level = 0;
 	bool quotes = false;
 	if (!k || (*k != '{' && *k != '[')) {

@@ -5,9 +5,9 @@
 int main(int argc, char **argv) {
 	McSdbClient *ms;
 	char *p, buf[MCSDB_MAX_BUFFER];
-	const char *host = argc>1? argv[1]: "localhost";
-	const char *port = argc>2? argv[2]: "11211";
-	if (argc>1 && !strcmp (argv[1], "-h")) {
+	const char *host = argc > 1? argv[1]: "localhost";
+	const char *port = argc > 2? argv[2]: "11211";
+	if (argc > 1 && !strcmp (argv[1], "-h")) {
 		printf ("Usage: ./client [host] [port]\n");
 		return 1;
 	}
@@ -19,12 +19,12 @@ int main(int argc, char **argv) {
 	for (;;) {
 		if (fgets (buf, sizeof (buf), stdin) == NULL || feof (stdin))
 			break;
-		buf[strlen (buf)-1] = 0;
-		if (buf[0]=='+') {
-			mcsdb_client_incr (ms, buf+1, 1);
+		buf[strlen (buf) - 1] = 0;
+		if (buf[0] == '+') {
+			mcsdb_client_incr (ms, buf + 1, 1);
 		} else
-		if (buf[0]=='-') {
-			mcsdb_client_decr (ms, buf+1, 1);
+		if (buf[0] == '-') {
+			mcsdb_client_decr (ms, buf + 1, 1);
 		} else {
 			p = strchr (buf, '=');
 			if (p) {

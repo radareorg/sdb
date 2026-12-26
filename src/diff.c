@@ -20,7 +20,7 @@ SDB_API int sdb_diff_format(char *str, int size, const SdbDiff *diff) {
 		} \
 	} while(0)
 
-	APPENDF ("%c%s ", diff->add ? '+' : '-', diff->v ? "  " : "NS");
+	APPENDF ("%c%s ", diff->add? '+': '-', diff->v? "  ": "NS");
 
 	SdbListIter *it;
 	const char *component;
@@ -57,7 +57,6 @@ typedef struct sdb_diff_ctx_t {
 	} \
 } while(0)
 
-
 static void sdb_diff_report_ns(SdbDiffCtx *ctx, SdbNs *ns, bool add) {
 	SdbDiff diff = { ctx->path, ns->name, NULL, add };
 	ctx->cb (&diff, ctx->cb_user);
@@ -85,7 +84,7 @@ static bool sdb_diff_report_kv_cb(void *user, const char *k, const char *v) {
 static void sdb_diff_report(SdbDiffCtx *ctx, Sdb *sdb, bool add) {
 	SdbListIter *it;
 	SdbNs *ns;
-	ls_foreach_cast (sdb->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (sdb->ns, it, SdbNs *, ns) {
 		sdb_diff_report_ns (ctx, ns, add);
 		ls_push (ctx->path, ns->name);
 		sdb_diff_report (ctx, ns->sdb, add);
@@ -97,17 +96,17 @@ static void sdb_diff_report(SdbDiffCtx *ctx, Sdb *sdb, bool add) {
 
 static bool sdb_diff_kv_cb(void *user, const char *k, const char *v) {
 	const SdbDiffKVCbCtx *ctx = (SdbDiffKVCbCtx *)user;
-	Sdb *other = ctx->add ? ctx->ctx->a : ctx->ctx->b;
+	Sdb *other = ctx->add? ctx->ctx->a: ctx->ctx->b;
 	const char *other_val = sdb_const_get (other, k, NULL);
 	if (!other_val || !*other_val) {
 		DIFF (ctx->ctx,
 			sdb_diff_report_kv (ctx->ctx, k, v, ctx->add);
-		, false);
+			, false);
 	} else if (!ctx->add && strcmp (v, other_val) != 0) {
 		DIFF (ctx->ctx,
 			sdb_diff_report_kv (ctx->ctx, k, v, false);
 			sdb_diff_report_kv (ctx->ctx, k, other_val, true);
-		, false);
+			, false);
 	}
 	return true;
 }
@@ -115,7 +114,7 @@ static bool sdb_diff_kv_cb(void *user, const char *k, const char *v) {
 static void sdb_diff_ctx(SdbDiffCtx *ctx) {
 	SdbListIter *it;
 	SdbNs *ns;
-	ls_foreach_cast (ctx->a->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (ctx->a->ns, it, SdbNs *, ns) {
 		Sdb *b_ns = sdb_ns (ctx->b, ns->name, false);
 		if (!b_ns) {
 			DIFF (ctx,
@@ -123,7 +122,7 @@ static void sdb_diff_ctx(SdbDiffCtx *ctx) {
 				ls_push (ctx->path, ns->name);
 				sdb_diff_report (ctx, ns->sdb, false);
 				ls_pop (ctx->path);
-			,);
+				,);
 			continue;
 		}
 		Sdb *a = ctx->a;
@@ -136,14 +135,14 @@ static void sdb_diff_ctx(SdbDiffCtx *ctx) {
 		ctx->a = a;
 		ctx->b = b;
 	}
-	ls_foreach_cast (ctx->b->ns, it, SdbNs*, ns) {
+	ls_foreach_cast (ctx->b->ns, it, SdbNs *, ns) {
 		if (!sdb_ns (ctx->a, ns->name, false)) {
 			DIFF (ctx,
 				sdb_diff_report_ns (ctx, ns, true);
 				ls_push (ctx->path, ns->name);
 				sdb_diff_report (ctx, ns->sdb, true);
 				ls_pop (ctx->path);
-			,);
+				,);
 		}
 	}
 	SdbDiffKVCbCtx kv_ctx = { ctx, false };

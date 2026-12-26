@@ -47,7 +47,7 @@ char *net_readnl(int fd) {
 		if (i == sizeof (buf)) {
 			return NULL;
 		}
-		if (read (fd, buf+i, 1) != 1) {
+		if (read (fd, buf + i, 1) != 1) {
 			return NULL;
 		}
 	} while (buf[i] != '\n');
@@ -71,7 +71,7 @@ int net_flush(int fd) {
 	return (int)len;
 }
 
-int net_printf (int fd, const char *fmt, ...) {
+int net_printf(int fd, const char *fmt, ...) {
 	char *out;
 	int n, formatted;
 	size_t len;
@@ -124,12 +124,12 @@ int net_printf (int fd, const char *fmt, ...) {
 	return n;
 }
 
-void net_sockopt (int fd) {
+void net_sockopt(int fd) {
 #if __linux__
-	struct linger ling = {0, 0};
+	struct linger ling = { 0, 0 };
 #endif
 	int flags = 1;
-        (void)setsockopt (fd, SOL_SOCKET, SO_REUSEADDR,
+	(void)setsockopt (fd, SOL_SOCKET, SO_REUSEADDR,
 		(void *)&flags, sizeof (flags));
 #if __linux__
 	(void)setsockopt (fd, SOL_SOCKET, SO_LINGER,
@@ -137,39 +137,39 @@ void net_sockopt (int fd) {
 #endif
 }
 
-int net_listen (int port) {
+int net_listen(int port) {
 	int fd;
-        struct sockaddr_in sa;
+	struct sockaddr_in sa;
 
-        if ((fd = socket (AF_INET, SOCK_STREAM, IPPROTO_TCP))<0)
-                return -1;
+	if ((fd = socket (AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0)
+		return -1;
 	net_sockopt (fd);
-        memset (&sa, 0, sizeof (sa));
-        sa.sin_family = AF_INET;
-        sa.sin_addr.s_addr = htonl (INADDR_ANY);
-        sa.sin_port = htons (port);
+	memset (&sa, 0, sizeof (sa));
+	sa.sin_family = AF_INET;
+	sa.sin_addr.s_addr = htonl (INADDR_ANY);
+	sa.sin_port = htons (port);
 
-        if (bind (fd, (struct sockaddr *)&sa, sizeof (sa)) != 0) {
-                close (fd);
-                return -1;
-        }
-        (void)fcntl (fd, F_SETFL, O_NONBLOCK, 0);
-        signal (SIGPIPE, SIG_IGN);
-        if (listen (fd, 1) != -1) {
+	if (bind (fd, (struct sockaddr *)&sa, sizeof (sa)) != 0) {
+		close (fd);
+		return -1;
+	}
+	(void)fcntl (fd, F_SETFL, O_NONBLOCK, 0);
+	signal (SIGPIPE, SIG_IGN);
+	if (listen (fd, 1) != -1) {
 		return fd;
 	}
 	close (fd);
 	return -1;
 }
 
-int net_close (int s) {
+int net_close(int s) {
 	shutdown (s, SHUT_RDWR);
 	return close (s);
 }
 
 int net_connect(const char *host, const char *port) {
-        struct addrinfo hints, *res, *rp;
-        int s = -1, gai;
+	struct addrinfo hints, *res, *rp;
+	int s = -1, gai;
 	memset (&hints, 0, sizeof (struct addrinfo));
 	hints.ai_family = AF_INET; //UNSPEC;            /* Allow IPv4 or IPv6 */
 	hints.ai_protocol = IPPROTO_TCP;
@@ -191,7 +191,7 @@ int net_connect(const char *host, const char *port) {
 		close (s);
 		s = -1;
 	}
-        //fcntl (s, F_SETFL, O_NONBLOCK, 0); // //!block);
+	//fcntl (s, F_SETFL, O_NONBLOCK, 0); // //!block);
 	freeaddrinfo (res);
 	return s;
 }

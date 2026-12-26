@@ -6,7 +6,7 @@ static void doIndent(int idt, char **o, const char *tab) {
 	int i;
 	char *x;
 	for (i = 0; i < idt; i++) {
-		for (x = (char *) tab; *x; x++) {
+		for (x = (char *)tab; *x; x++) {
 			*(*o)++ = *x;
 		}
 	}
