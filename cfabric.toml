@@ -24,3 +24,6 @@ links = ["sdb"]
 
 [profile.release]
 flags = ["-O2"]
+
+[profile.lsp]
+flags = ["--grow-buffers"]
