@@ -53,5 +53,6 @@ memcache/cmds.h
 memcache/mcsdbc
 memcache/mcsdbd
 build
+/target/
 compile_commands.json
 .ccls-cache

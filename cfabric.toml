@@ -1,0 +1,26 @@
+[package]
+name = "sdb"
+version = "2.6.6"
+language = "c"
+toolchain = "cc"
+
+[build]
+includes = ["include"]
+flags = ["-std=gnu99", "-Wall", "-Wsign-compare"]
+defines = ["_XOPEN_SOURCE=700", "_POSIX_C_SOURCE=200809L"]
+
+[lib]
+name = "sdb"
+path = "src/sdb.c"
+sources = ["src/*.c"]
+exclude = ["src/*.inc.c", "src/entry.c", "src/heap2.c"]
+type = ["static", "shared"]
+soversion = 0
+
+[[bin]]
+name = "sdb"
+path = "src/entry.c"
+links = ["sdb"]
+
+[profile.release]
+flags = ["-O2"]

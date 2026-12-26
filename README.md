@@ -36,6 +36,10 @@ Compilation
 -----------
 For native builds just type `make`. Everything will be compiled twice to get the .dylib and .a and sdb in PIC and nonPIC modes.
 
+To build without Make, run `cfpkg build` with CFabric's package manager and
+your system C compiler. It writes the CLI to `target/host/dev/bin/sdb` and
+the static and shared libraries to `target/host/dev/lib/`.
+
 To compile with Emscripten for Javascript:
 
 	make CC=emcc EXT_EXE=.js
