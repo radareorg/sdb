@@ -27,3 +27,22 @@ flags = ["-O2"]
 
 [profile.lsp]
 flags = ["--grow-buffers"]
+
+[fmt]
+include = [
+    "src/*.c", "src/*.h", "include/sdb/*.h",
+    "memcache/*.c", "memcache/*.h", "test/unit/*.c", "test/unit/*.h",
+]
+exclude = ["include/sdb/cwisstable.h", "include/sdb/*_stdatomic.h", "include/sdb/hash.h"]
+
+[fmt.c]
+style = "radare2"
+foreach-macros = [
+    "ls_foreach", "ls_foreach_cast", "ls_foreach_prev", "ls_foreach_safe",
+    "BUCKET_FOREACH", "BUCKET_FOREACH_SAFE",
+]
+tight-calls = ["HtName_", "Ht_", "HT_", "CW_", "SDB_LOG_"]
+type-names = [
+    "ut8", "ut16", "ut32", "ut64", "st64", "dict", "dictkv", "dicti",
+    "free_list", "_match_sdb_user", "HtName_", "HT_", "CW_",
+]
