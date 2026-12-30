@@ -10,6 +10,7 @@ if get_option('enable_tests')
     'array',
     'diff',
     'hash',
+    'json_query',
     'ls',
     'match',
     'sdb',
