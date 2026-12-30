@@ -5,8 +5,40 @@
 
 #include "sdb/rangstr.h"
 
-#define PUSH(i) if (depth == 1) prev = *out++ = ((cur + i) - js)
-#define CAP(i) if (depth == 1) prev = *out++ = ((cur + i) - (js + prev) + 1)
+typedef bool (*Js0nVisitor)(const char *value, size_t length, void *user);
+
+// The visitor sees raw spans (including string quotes) and can stop early.
+#define PUSH(i) do { \
+	if (depth == 1) { \
+		prev = (RangstrType)((cur + (i)) - js); \
+		if (out) { *out++ = prev; } \
+		quoted = (i) != 0; \
+		if (visitor && pending) { return 1; } \
+		pending = true; \
+	} \
+} while (0)
+#define CAP(i) do { \
+	if (depth == 1) { \
+		RangstrType count = (RangstrType)((cur + (i)) - (js + prev) + 1); \
+		if (visitor) { \
+			if (!pending) { return 1; } \
+			if (!visitor ((const char *)js + prev - quoted, count + 2 * quoted, user)) { return -1; } \
+		} \
+		if (out) { prev = *out++ = count; } \
+		pending = false; \
+	} \
+} while (0)
+#define ENTER() do { \
+	if (visitor) { \
+		if (depth < 0 || depth >= (int)sizeof (closers)) { return 1; } \
+		closers[depth] = *cur == '[' ? ']' : '}'; \
+	} \
+	++depth; \
+} while (0)
+#define LEAVE() do { \
+	if (visitor && (depth <= 0 || closers[depth - 1] != *cur)) { return 1; } \
+	--depth; \
+} while (0)
 
 #ifdef _MSC_VER
 #define HAVE_COMPUTED_GOTOS 0
@@ -29,8 +61,10 @@
 
 #define HAVE_RAWSTR 0
 
-int sdb_js0n(const ut8 *js, RangstrType len, RangstrType *out) {
+static int js0n_walk(const ut8 *js, RangstrType len, RangstrType *out, Js0nVisitor visitor, void *user) {
 	ut32 prev = 0;
+	bool quoted = false, pending = false;
+	ut8 closers[256];
 	const ut8 *cur, *end;
 	int depth = 0, utf8_remain = 0;
 	const static void *const gostruct[] = {
@@ -106,10 +140,10 @@ l_bad:
 	return 1;
 l_up:
 	PUSH (0);
-	++depth;
+	ENTER ();
 	goto l_loop;
 l_down:
-	--depth;
+	LEAVE ();
 	CAP (0);
 	goto l_loop;
 l_qup:
@@ -170,8 +204,10 @@ l_utf_continue:
 #define GO_UNESCAPE (1 << 7)
 #define GO_UTF8 (1 << 8)
 #define GO_UTF8_CONTINUE (1 << 9)
-int sdb_js0n(const ut8 *js, RangstrType len, RangstrType *out) {
+static int js0n_walk(const ut8 *js, RangstrType len, RangstrType *out, Js0nVisitor visitor, void *user) {
 	ut32 prev = 0;
+	bool quoted = false, pending = false;
+	ut8 closers[256];
 	const ut8 *cur, *end;
 	int depth = 0, utf8_remain = 0, what_did = 1;
 	for (cur = js, end = js + len; cur < end; cur++) {
@@ -267,12 +303,12 @@ int sdb_js0n(const ut8 *js, RangstrType len, RangstrType *out) {
 		case '[':
 		case '{':
 			PUSH (0);
-			++depth;
+			ENTER ();
 			what_did = GO_UP;
 			break;
 		case ']':
 		case '}':
-			--depth;
+			LEAVE ();
 			CAP (0);
 			what_did = GO_DOWN;
 			break;
@@ -295,3 +331,12 @@ int sdb_js0n(const ut8 *js, RangstrType len, RangstrType *out) {
 	return depth;
 }
 #endif // HAVE_COMPUTED_GOTOS
+// Retain the original range-table interface for existing callers.
+int sdb_js0n(const ut8 *js, RangstrType len, RangstrType *out) {
+	return js0n_walk (js, len, out, NULL, NULL);
+}
+
+#undef PUSH
+#undef CAP
+#undef ENTER
+#undef LEAVE

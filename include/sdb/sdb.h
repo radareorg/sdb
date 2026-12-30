@@ -352,6 +352,20 @@ SDB_INLINE static inline ut32 sdb_hash(const char *s) {
 SDB_API int sdb_js0n(const unsigned char *js, RangstrType len, RangstrType *out);
 SDB_API bool sdb_isjson(const char *k);
 SDB_API char *sdb_json_get_str(const char *json, const char *path);
+typedef enum {
+	SDB_JSON_QUERY_OK,
+	SDB_JSON_QUERY_PATH,
+	SDB_JSON_QUERY_INVALID_SLICE,
+	SDB_JSON_QUERY_EXPECT_ARRAY,
+	SDB_JSON_QUERY_EXPECT_OBJECTS,
+	SDB_JSON_QUERY_CANCELLED,
+	SDB_JSON_QUERY_NOMEM
+} SdbJsonQueryStatus;
+
+typedef bool (*SdbJsonQueryCancel)(void *user);
+// Like sdb_json_get_str, plus [start:end] and [start:end].key,key queries.
+// Slice results are raw JSON arrays. Release with sdb_gh_free.
+SDB_API char *sdb_json_query_str(const char *json, const char *query, SdbJsonQueryStatus *status, SdbJsonQueryCancel cancel, void *user);
 SDB_API bool sdb_json_get_bool(const char *json, const char *path);
 
 SDB_API char *sdb_json_get(Sdb *s, const char *key, const char *p, ut32 *cas);

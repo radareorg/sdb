@@ -8,6 +8,7 @@
 #include "json/path.c"
 #include "json/api.c"
 #include "json/indent.c"
+#include "json/query.c"
 
 SDB_API char *sdb_json_get_str(const char *json, const char *path) {
 	Rangstr rs = json_get (json, path);
@@ -21,15 +22,13 @@ SDB_API bool sdb_json_get_bool(const char *json, const char *path) {
 }
 
 SDB_API char *sdb_json_get(Sdb *s, const char *k, const char *p, ut32 *cas) {
-	Rangstr rs;
-	char *u, *v = sdb_get (s, k, cas);
+	char *v = sdb_get (s, k, cas);
 	if (!v) {
 		return NULL;
 	}
-	rs = json_get (v, p);
-	u = rangstr_dup (&rs);
+	char *res = sdb_json_query_str (v, p, NULL, NULL, NULL);
 	sdb_gh_free (v);
-	return u;
+	return res;
 }
 
 SDB_API int sdb_json_num_inc(Sdb *s, const char *k, const char *p, int n, ut32 cas) {
