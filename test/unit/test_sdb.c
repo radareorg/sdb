@@ -639,12 +639,16 @@ static bool test_sdb_decode_raw_bounds(void) {
 
 static bool test_sdb_const_get_len_disk(void) {
 	const char *path = "test_const_get_len_disk.sdb";
+	remove (path);
 	Sdb *db = sdb_new (NULL, path, false);
 	mu_assert_notnull (db, "create disk sdb");
-	sdb_set (db, "k", "hello", 0);
-	sdb_set (db, "arr", "a,b", 0);
-	sdb_set (db, "sorted", "a,c", 0);
-	mu_assert_true (sdb_sync (db), "sync sdb to disk");
+	mu_assert_true (sdb_disk_create (db), "create disk dump");
+	sdb_disk_insert (db, "k", "hello");
+	sdb_disk_insert (db, "arr", "a,b");
+	sdb_disk_insert (db, "sorted", "a,c");
+	sdb_disk_insert (db, "ins", "a,b");
+	sdb_disk_insert (db, "empty", "");
+	mu_assert_true (sdb_disk_finish (db), "finish disk dump");
 	sdb_free (db);
 
 	db = sdb_new (NULL, path, false);
@@ -654,6 +658,17 @@ static bool test_sdb_const_get_len_disk(void) {
 	const char *v = sdb_const_get_len (db, "k", &vlen, NULL);
 	mu_assert_streq (v, "hello", "disk value");
 	mu_assert_eq (vlen, 5, "disk vlen excludes trailing NUL");
+	mu_assert_streq (sdb_const_get (db, "k", NULL), "hello", "disk value without vlen");
+
+	vlen = -1;
+	mu_assert_null (sdb_const_get_len (db, "empty", &vlen, NULL), "empty disk value");
+	mu_assert_eq (vlen, 0, "empty disk vlen");
+	vlen = -1;
+	mu_assert_null (sdb_const_get_len (db, "missing", &vlen, NULL), "missing disk key");
+	mu_assert_eq (vlen, 0, "missing disk vlen");
+
+	mu_assert_true (sdb_array_insert (db, "ins", 1, "x", 0), "array insert on disk key");
+	mu_assert_streq (sdb_const_get (db, "ins", NULL), "a,x,b", "inserted disk array");
 
 	mu_assert_true (sdb_concat (db, "k", " world", 0), "concat on disk key");
 	mu_assert_streq (sdb_const_get (db, "k", NULL), "hello world", "concatenated disk value");
@@ -666,6 +681,26 @@ static bool test_sdb_const_get_len_disk(void) {
 
 	sdb_free (db);
 	remove (path);
+	mu_end;
+}
+
+static const char *gperf_get(const char *k) {
+	return strcmp (k, "k")? NULL: "hello";
+}
+
+static bool test_sdb_const_get_len_gperf(void) {
+	SdbGperf gp = { "test", gperf_get, NULL, NULL };
+	Sdb *db = sdb_new0 ();
+	mu_assert_eq (sdb_open_gperf (db, &gp), 0, "open gperf");
+
+	int vlen = -1;
+	mu_assert_streq (sdb_const_get_len (db, "k", &vlen, NULL), "hello", "gperf value");
+	mu_assert_eq (vlen, 5, "gperf vlen");
+	vlen = -1;
+	mu_assert_null (sdb_const_get_len (db, "missing", &vlen, NULL), "missing gperf key");
+	mu_assert_eq (vlen, 0, "missing gperf vlen");
+
+	sdb_free (db);
 	mu_end;
 }
 
@@ -696,6 +731,7 @@ int all_tests() {
 	mu_run_test (test_strbuf_append);
 	mu_run_test (test_sdb_decode_raw_bounds);
 	mu_run_test (test_sdb_const_get_len_disk);
+	mu_run_test (test_sdb_const_get_len_gperf);
 	return tests_passed != tests_run;
 }
 
