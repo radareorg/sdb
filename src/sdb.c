@@ -251,15 +251,12 @@ SDB_API const char *sdb_const_get_len(Sdb *s, const char *key, int *vlen, ut32 *
 	if (len < SDB_MIN_VALUE || len >= SDB_MAX_VALUE) {
 		return NULL;
 	}
-	pos = cdb_datapos (&s->db);
-	const char *val = s->db.map + pos;
 	if (vlen) {
-		if (val[len - 1] == '\0') {
-			len--;
-		}
-		*vlen = len;
+		// cdb_make_add always stores the trailing NUL
+		*vlen = len - 1;
 	}
-	return val;
+	pos = cdb_datapos (&s->db);
+	return s->db.map + pos;
 }
 
 SDB_API const char *sdb_const_get(Sdb *s, const char *key, ut32 *cas) {
