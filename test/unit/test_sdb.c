@@ -200,6 +200,18 @@ static bool foreach_filter_cb(void *user, const char *key, const char *val) {
 	return key[0] == 'b';
 }
 
+bool test_sdb_ref(void) {
+	Sdb *s = sdb_new0 ();
+	mu_assert_notnull (sdb_ref (s), "sdb_ref returns sdb");
+	mu_assert_eq (s->refs, 2, "sdb_ref increments refs");
+	mu_assert_false (sdb_unref (s), "sdb_unref keeps live sdb");
+	mu_assert_eq (s->refs, 1, "sdb_unref decrements refs");
+	mu_assert_true (sdb_unref (s), "sdb_unref frees last reference");
+	mu_assert_null (sdb_ref (NULL), "sdb_ref NULL");
+	mu_assert_false (sdb_unref (NULL), "sdb_unref NULL");
+	mu_end;
+}
+
 bool test_sdb_ns_unset(void) {
 	Sdb *s = sdb_new0 ();
 	mu_assert_notnull (sdb_ns (s, "created", 1), "namespace not created");
@@ -699,6 +711,9 @@ static bool test_sdb_const_get_len_gperf(void) {
 	vlen = -1;
 	mu_assert_null (sdb_const_get_len (db, "missing", &vlen, NULL), "missing gperf key");
 	mu_assert_eq (vlen, 0, "missing gperf vlen");
+	sdb_free (db);
+	mu_end;
+}
 
 static bool test_sdb_dump_dupnext_max_key(void) {
 	char long_key[SDB_MAX_KEY];
@@ -749,6 +764,7 @@ static bool test_sdb_dump_dupnext_max_key(void) {
 int all_tests() {
 	// XXX two bugs found with crash
 	mu_run_test (test_sdb_namespace);
+	mu_run_test (test_sdb_ref);
 	mu_run_test (test_sdb_ns_unset);
 	mu_run_test (test_sdb_foreach_delete);
 	mu_run_test (test_sdb_list_delete);

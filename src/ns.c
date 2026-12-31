@@ -113,15 +113,11 @@ SDB_API void sdb_ns_reset(Sdb *s) {
 	}
 	ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 		if (ns->sdb) {
-			if (ns->sdb->refs > 1) {
-				ns->sdb->refs--;
-			} else if (ns->sdb->refs == 1) {
-				// This SDB is only owned by this namespace, so we need to free it.
-				// First recursively reset its namespaces to avoid freeing externally owned SDbs.
+			if (ns->sdb->refs == 1) {
+				// reset first to avoid freeing externally owned SDbs
 				sdb_ns_reset (ns->sdb);
-				// Now safe to free since namespaces are already cleared (ns is NULL)
-				sdb_free (ns->sdb);
 			}
+			sdb_unref (ns->sdb);
 		}
 		sdb_gh_free (ns->name);
 		sdb_gh_free (ns);
@@ -180,11 +176,10 @@ SDB_API bool sdb_ns_unset(Sdb *s, const char *name, Sdb *r) {
 		ls_foreach_cast (s->ns, it, SdbNs *, ns) {
 			if ((name && !strcmp (name, ns->name)) || (r && ns->sdb == r)) {
 				ls_delete (s->ns, it);
-				// drop the reference taken by sdb_ns or sdb_ns_set
 				if (ns->sdb && ns->sdb->refs == 1) {
 					sdb_ns_reset (ns->sdb);
 				}
-				sdb_free (ns->sdb);
+				sdb_unref (ns->sdb);
 				sdb_gh_free (ns->name);
 				sdb_gh_free (ns);
 				return true;
@@ -206,9 +201,8 @@ SDB_API bool sdb_ns_set(Sdb *s, const char *name, Sdb *r) {
 			if (ns->sdb == r) {
 				return false;
 			}
-			sdb_free (ns->sdb);
-			r->refs++; // sdb_ref / sdb_unref //
-			ns->sdb = r;
+			sdb_unref (ns->sdb);
+			ns->sdb = sdb_ref (r);
 			return true;
 		}
 	}
@@ -225,8 +219,7 @@ SDB_API bool sdb_ns_set(Sdb *s, const char *name, Sdb *r) {
 		return false;
 	}
 	ns->hash = hash;
-	ns->sdb = r;
-	r->refs++;
+	ns->sdb = sdb_ref (r);
 	ls_append (s->ns, ns);
 	return true;
 }
