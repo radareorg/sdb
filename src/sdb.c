@@ -174,18 +174,25 @@ static void sdb_fini(Sdb *s, bool donull) {
 	}
 }
 
-SDB_API bool sdb_free(Sdb *s) {
-	if (s && s->ht && s->refs) {
-		s->refs--;
-		if (s->refs < 1) {
-			s->refs = 0;
-			sdb_fini (s, false);
-			s->ht = NULL;
-			sdb_gh_free (s);
-			return true;
-		}
+SDB_API Sdb *sdb_ref(Sdb *s) {
+	if (s) {
+		s->refs++;
+	}
+	return s;
+}
+
+SDB_API bool sdb_unref(Sdb *s) {
+	if (s && s->ht && s->refs && --s->refs < 1) {
+		sdb_fini (s, false);
+		s->ht = NULL;
+		sdb_gh_free (s);
+		return true;
 	}
 	return false;
+}
+
+SDB_API bool sdb_free(Sdb *s) {
+	return sdb_unref (s);
 }
 
 SDB_API const char *sdb_const_get_len(Sdb *s, const char *key, int *vlen, ut32 *cas) {
