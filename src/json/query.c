@@ -296,6 +296,25 @@ static bool query_index(JsonSpan span, ut64 *out) {
 	return true;
 }
 
+// Brackets inside quoted object keys are literal, not path separators.
+static const char *query_bracket_end(const char *start, const char *end) {
+	if (start < end && *start == '"') {
+		const char *p = start + 1;
+		while (p < end) {
+			if (*p == '\\') {
+				if (++p == end) {
+					return NULL;
+				}
+			} else if (*p == '"') {
+				return p + 1 < end && p[1] == ']'? p + 1: NULL;
+			}
+			p++;
+		}
+		return NULL;
+	}
+	return memchr (start, ']', end - start);
+}
+
 // Resolve each path component inside its bounded, typed parent.
 static JsonSpan query_path(JsonSpan span, const char *p, const char *end, SdbJsonQueryStatus *status, SdbJsonQueryCancel cancel, void *user) {
 	while (p < end) {
@@ -303,10 +322,8 @@ static JsonSpan query_path(JsonSpan span, const char *p, const char *end, SdbJso
 		bool indexed = *p == '[';
 		if (indexed) {
 			const char *start = ++p;
-			while (p < end && *p != ']') {
-				p++;
-			}
-			if (p == end) {
+			p = query_bracket_end (start, end);
+			if (!p) {
 				return (JsonSpan){0};
 			}
 			find.name = (JsonSpan){start, p++ - start};
@@ -441,6 +458,45 @@ static bool query_fields(JsonSlice *s, const char *p) {
 	return true;
 }
 
+// The first slice on an array starts projection; subsequent brackets belong
+// to literal field names. For an object, an existing bracket key wins over
+// slice syntax, preserving legacy keys such as "0:1" and "12:label".
+static const char *query_slice_start(const char *json, const char *query, JsonSpan *parent, SdbJsonQueryStatus *status, SdbJsonQueryCancel cancel, void *user) {
+	const char *end = query + strlen (query);
+	JsonSpan root = {0};
+	const char *p = strchr (query, '[');
+	while (p) {
+		const char *close = query_bracket_end (p + 1, end);
+		char *bound;
+		(void)strtoull (p + 1, &bound, 10);
+		if (*bound == ':') {
+			if (!root.p) {
+				const char *last = json + strlen (json);
+				const char *start = query_space (json, last);
+				root = (JsonSpan){start, last - start};
+			}
+			JsonSpan span = p == query || !root.n? root: query_path (root, query, p, status, cancel, user);
+			if (*status == SDB_JSON_QUERY_CANCELLED) {
+				return NULL;
+			}
+			if (span.n && *span.p == '{' && close) {
+				JsonFind find = { .name = {p + 1, close - p - 1}, .status = status, .cancel = cancel, .user = user };
+				if (query_members (span, query_find_member, &find) && find.found.p) {
+					p = strchr (close + 1, '[');
+					continue;
+				}
+				if (*status == SDB_JSON_QUERY_CANCELLED) {
+					return NULL;
+				}
+			}
+			*parent = span;
+			return p;
+		}
+		p = close? strchr (close + 1, '['): NULL;
+	}
+	return NULL;
+}
+
 SDB_API char *sdb_json_query_str(const char *json, const char *query, SdbJsonQueryStatus *status, SdbJsonQueryCancel cancel, void *user) {
 	SdbJsonQueryStatus local = SDB_JSON_QUERY_OK;
 	if (!status) {
@@ -450,17 +506,21 @@ SDB_API char *sdb_json_query_str(const char *json, const char *query, SdbJsonQue
 	if (!json || !query) {
 		return NULL;
 	}
-	const char *slice = strrchr (query, '[');
-	char *end;
-	errno = 0;
-	ut64 from = slice? strtoull (slice + 1, &end, 10): 0;
-	if (!slice || *end != ':') {
+	JsonSpan span = {0};
+	const char *slice = query_slice_start (json, query, &span, status, cancel, user);
+	if (*status == SDB_JSON_QUERY_CANCELLED) {
+		return NULL;
+	}
+	if (!slice) {
 		char *res = sdb_json_get_str (json, query);
 		if (res) {
 			*status = SDB_JSON_QUERY_OK;
 		}
 		return res;
 	}
+	char *end;
+	errno = 0;
+	ut64 from = strtoull (slice + 1, &end, 10);
 	*status = SDB_JSON_QUERY_INVALID_SLICE;
 	if (errno == ERANGE || (slice[1] != ':' && (slice[1] < '0' || slice[1] > '9'))) {
 		return NULL;
@@ -476,15 +536,6 @@ SDB_API char *sdb_json_query_str(const char *json, const char *query, SdbJsonQue
 		goto fail;
 	}
 	*status = SDB_JSON_QUERY_OK;
-	const char *last = json + strlen (json);
-	json = query_space (json, last);
-	JsonSpan span = {json, last - json};
-	if (slice != query && span.n) {
-		span = query_path (span, query, slice, status, cancel, user);
-	}
-	if (*status == SDB_JSON_QUERY_CANCELLED) {
-		goto fail;
-	}
 	if (!span.n || *span.p != '[') {
 		*status = s.count? SDB_JSON_QUERY_EXPECT_OBJECTS: SDB_JSON_QUERY_EXPECT_ARRAY;
 		goto fail;

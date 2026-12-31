@@ -47,5 +47,11 @@ numbers and escaped keys/values retain the original representation.
 The C API `sdb_json_query_str` operates directly on a JSON string and may
 be used without a database. It reports a status on error and supports
 an optional cancellation callback. Free returned strings with `sdb_gh_free`.
-Ordinary paths keep the existing string-value behavior. A finite page scans
-only through its last element; the source is expected to be valid JSON.
+Ordinary paths keep the existing string-value behavior. An existing object
+key in brackets is literal (including a key such as `12:label` or `0:1`);
+a slice applies to an array. Field names after the slice may contain brackets.
+
+A finite page stops the row traversal after its last requested element.
+The initial string length is still measured, and nested queries locate the
+full parent value before slicing. Thus this is not constant-time access to
+a page or producer-side pagination. The source is expected to be valid JSON.
