@@ -43,6 +43,7 @@ bool test_projection(void) {
 	mu_assert ("escaped quote", result ("[{\"a\\\"b\":4}]", "[:].a\"b", "[{\"a\\\"b\":4}]", SDB_JSON_QUERY_OK));
 	mu_assert ("unicode surrogate", result ("[{\"\\uD83D\\uDE00\":1}]", "[:].\xF0\x9F\x98\x80", "[{\"\\uD83D\\uDE00\":1}]", SDB_JSON_QUERY_OK));
 	mu_assert ("unicode BMP", result ("[{\"\\u4e2d\":1}]", "[:].\xE4\xB8\xAD", "[{\"\\u4e2d\":1}]", SDB_JSON_QUERY_OK));
+	mu_assert ("brackets in fields", result ("[{\"a[b]\":1,\"x[:2]\":2,\"drop\":3}]", "[:].a[b],x[:2]", "[{\"a[b]\":1,\"x[:2]\":2}]", SDB_JSON_QUERY_OK));
 	mu_assert ("escaped slash", result ("[{\"a\\/b\":false}]", "[:].a/b", "[{\"a\\/b\":false}]", SDB_JSON_QUERY_OK));
 	mu_assert ("null escape does not truncate", result ("[{\"name\\u0000suffix\":1,\"name\":2}]", "[:].name", "[{\"name\":2}]", SDB_JSON_QUERY_OK));
 	mu_assert ("array strings and nested JSON", result ("[true,\"a,b\",{\"key\":[1,2]},null]", "[1:3]", "[\"a,b\",{\"key\":[1,2]}]", SDB_JSON_QUERY_OK));
@@ -52,6 +53,10 @@ bool test_projection(void) {
 bool test_path(void) {
 	mu_assert ("legacy access unchanged", result ("{\"ops\":[{\"name\":\"one\"}]}", "ops[0].name", "one", SDB_JSON_QUERY_OK));
 	mu_assert ("legacy colon key", result ("{\"object\":{\"a:b\":7}}", "object[a:b]", "7", SDB_JSON_QUERY_OK));
+	mu_assert ("numeric colon key", result ("{\"object\":{\"12:label\":7}}", "object[12:label]", "7", SDB_JSON_QUERY_OK));
+	mu_assert ("slice-shaped object key", result ("{\"object\":{\"0:1\":8}}", "object[0:1]", "8", SDB_JSON_QUERY_OK));
+	mu_assert ("literal key before actual slice", result ("{\"object\":{\"0:1\":[{\"x\":3},{\"x\":4}]}}", "object[0:1][:1].x", "[{\"x\":3}]", SDB_JSON_QUERY_OK));
+	mu_assert ("quoted bracket path key", result ("{\"a[b]\":[{\"x\":1}]}", "[\"a[b]\"][:].x", "[{\"x\":1}]", SDB_JSON_QUERY_OK));
 	mu_assert ("nested", result ("{\"ops\":[{\"name\":1},{\"name\":2}]}", "ops[1:2].name", "[{\"name\":2}]", SDB_JSON_QUERY_OK));
 	mu_assert ("nested path and escaped key", result ("[{\"nested\":{\"\\u006fps\":[1,2]}}]", "[0].nested.ops[:1]", "[1]", SDB_JSON_QUERY_OK));
 	mu_assert ("string is not an array", result ("{\"ops\":\"[1,2]\"}", "ops[:1]", NULL, SDB_JSON_QUERY_EXPECT_ARRAY));
@@ -80,6 +85,16 @@ bool test_database_query(void) {
 	sdb_set (db, "rows", "[{\"a\":1},{\"a\":2}]", 0);
 	char *out = sdb_querys (db, NULL, 0, "rows:[1:].a");
 	mu_assert ("SDB command query", out && !strcmp (out, "[{\"a\":2}]\n"));
+	sdb_gh_free (out);
+	sdb_set (db, "data", "{\"object\":{\"12:label\":7,\"0:1\":8},\"ops\":[1,2]}", 0);
+	out = sdb_json_get (db, "data", "object[12:label]", NULL);
+	mu_assert ("legacy numeric colon key", out && !strcmp (out, "7"));
+	sdb_gh_free (out);
+	out = sdb_json_get (db, "data", "object[0:1]", NULL);
+	mu_assert ("legacy slice-shaped key", out && !strcmp (out, "8"));
+	sdb_gh_free (out);
+	out = sdb_json_get (db, "data", "ops[0:1]", NULL);
+	mu_assert ("database array slice", out && !strcmp (out, "[1]"));
 	sdb_gh_free (out);
 	sdb_free (db);
 	mu_end;
