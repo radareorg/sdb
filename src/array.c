@@ -144,11 +144,6 @@ SDB_API bool sdb_array_insert(Sdb *s, const char *key, int idx, const char *val,
 		return sdb_set (s, key, val, cas);
 	}
 	lval = strlen (val);
-	// XXX: lstr is wrongly computed in sdb_const_get_len with an off-by-one,
-	// so recompute it here until value lengths are cached in memory
-	lstr = strlen (str);
-
-	// When removing strlen this conversion should be checked
 	size_t lstr_tmp = lstr;
 	if (SZT_ADD_OVFCHK (lval, lstr_tmp) || SZT_ADD_OVFCHK (lval + lstr_tmp, 2)) {
 		return false;
