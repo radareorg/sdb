@@ -233,7 +233,11 @@ SDB_API const char *sdb_const_get_len(Sdb *s, const char *key, int *vlen, ut32 *
 	}
 	/* search in gperf */
 	if (s->gp && s->gp->get) {
-		return s->gp->get (key);
+		const char *val = s->gp->get (key);
+		if (val && vlen) {
+			*vlen = strlen (val);
+		}
+		return val;
 	}
 	/* search in disk */
 	if (s->fd == -1) {
@@ -247,11 +251,15 @@ SDB_API const char *sdb_const_get_len(Sdb *s, const char *key, int *vlen, ut32 *
 	if (len < SDB_MIN_VALUE || len >= SDB_MAX_VALUE) {
 		return NULL;
 	}
+	pos = cdb_datapos (&s->db);
+	const char *val = s->db.map + pos;
 	if (vlen) {
+		if (val[len - 1] == '\0') {
+			len--;
+		}
 		*vlen = len;
 	}
-	pos = cdb_datapos (&s->db);
-	return s->db.map + pos;
+	return val;
 }
 
 SDB_API const char *sdb_const_get(Sdb *s, const char *key, ut32 *cas) {
