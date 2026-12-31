@@ -248,7 +248,8 @@ SDB_API const char *sdb_const_get_len(Sdb *s, const char *key, int *vlen, ut32 *
 		return NULL;
 	}
 	len = cdb_datalen (&s->db);
-	if (len < SDB_MIN_VALUE || len >= SDB_MAX_VALUE) {
+	// a lone NUL is an empty value, same as the in-memory path
+	if (len <= SDB_MIN_VALUE || len >= SDB_MAX_VALUE) {
 		return NULL;
 	}
 	if (vlen) {
